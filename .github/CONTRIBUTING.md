@@ -4,7 +4,7 @@ A useful contribution can be as small as a set of steps that reproduces a missin
 
 ## Report a problem
 
-Tell us what you ran, what you expected and what happened instead. Include the operating system, Python version and ThermalWatch revision if you know it. Say whether you used the browser prototype, the command-line demo or Windows inventory.
+Describe what you ran, what you expected and what happened instead. Include the operating system, Python version and ThermalWatch revision if known. Specify whether you used the browser prototype, the command-line demo or Windows inventory.
 
 For a hardware issue, include the component model, sensor name, expected unit and provider if known. For example, if Windows lists two graphics adapters and inventory shows only one, tell us which adapter is missing. The current inventory command lists devices. The dashboard still uses simulated readings.
 
