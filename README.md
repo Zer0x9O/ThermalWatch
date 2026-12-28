@@ -7,9 +7,9 @@
 
 ThermalWatch is a project for investigating what happened to a computer’s temperatures just before a freeze. Did a component get unusually hot? Did the sensors keep reporting long enough to tell?
 
-**Current status** — You can explore an interrupted recording in the browser, create a sample SQLite database and CSV file, and list the processors and display adapters on a Windows computer. Live sensor recording is the next milestone.
+**Current status** — You can explore an interrupted recording in the browser, create a sample SQLite database and CSV file, and list the processors and display adapters on a Windows computer. We’re verifying hardware discovery before adding live sensor recording.
 
-[Quick start](#quick-start) · [Progress](#progress) · [File guide](#file-guide) · [Code walkthrough](#code-walkthrough) · [Planned architecture](#planned-architecture)
+[Quick start](#quick-start) · [Progress](#progress) · [Roadmap](ROADMAP.md) · [File guide](#file-guide) · [Code walkthrough](#code-walkthrough) · [Planned architecture](#planned-architecture)
 
 ## Quick start
 
@@ -57,30 +57,12 @@ python -m thermalwatch demo --out (Join-Path $desktop 'ThermalWatch-Run-02')
 
 ## Progress
 
-### Available today
+- [x] Build the offline dashboard, sample recorder, CSV export and test suite.
+- [x] Add a Windows command to list processors and display adapters.
+- [ ] **In progress · v0.1.0** — verify discovery on a desktop and a laptop, including systems with multiple adapters.
+- [ ] **Up next · v0.2.0** — read the first live temperature and explain unavailable sensors.
 
-- [x] Build the six-page offline dashboard prototype.
-- [x] Show CPU and GPU profiles together with filters for individual components.
-- [x] Add replay controls, event markers and visible gaps in the temperature chart.
-- [x] Write a Windows inventory command for processors and display adapters.
-- [x] Save simulated readings to SQLite and export them to CSV.
-- [x] Add an algorithm exercise, automated tests and a GitHub Actions workflow.
-
-### Next milestone — live recording on Windows
-
-- [ ] Verify device discovery on a desktop and a laptop, including systems with multiple graphics adapters.
-- [ ] Read a real temperature through a hardware provider and display the device, sensor, unit and source.
-- [ ] Explain why a reading is unavailable when a sensor is missing or access is denied.
-- [ ] Connect manual Start and Stop controls to a background recorder that keeps running when the browser closes.
-- [ ] Recover the last committed readings after an unexpected shutdown and mark the session interrupted.
-
-### Later releases
-
-- [ ] Build separate thermal profiles for comparable workloads on each component.
-- [ ] Detect sustained temperature changes and show the readings behind each finding.
-- [ ] Replay saved sessions, compare runs and export an offline investigation report.
-- [ ] Package a portable Windows executable and an installer with a background service.
-- [ ] Extend platform support in order, starting with Linux, then Android, macOS and iPhone. Sensor coverage will depend on the device and operating system.
+See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and future platforms.
 
 ## File guide
 
@@ -101,6 +83,7 @@ python -m thermalwatch demo --out (Join-Path $desktop 'ThermalWatch-Run-02')
 | File | Responsibility |
 | --- | --- |
 | [README.md](README.md) | Explains how to run the project, follow the code and check development progress. |
+| [ROADMAP.md](ROADMAP.md) | Tracks hardware checks, release milestones and future platform support. |
 | [docs/architecture.md](docs/architecture.md) | Describes recording and recovery decisions, the proposed local API and the order of future releases. |
 | [docs/algorithms.md](docs/algorithms.md) | Shows how to query the gap, implement a median by hand and compare it with the standard library. |
 | [.github/workflows/tests.yml](.github/workflows/tests.yml) | Configures test runs for pushes and pull requests on Windows and Ubuntu using Python 3.12 and 3.14. |
@@ -227,7 +210,7 @@ flowchart TD
     J --> K["Save report or CSV"]
 ```
 
-For the next development milestone, see the [architecture notes](docs/architecture.md). To experiment with the existing data first, follow the [recording lab](docs/algorithms.md).
+To work on hardware discovery, start with the [hardware checks](ROADMAP.md#hardware-checks). To experiment with the existing data first, follow the [recording lab](docs/algorithms.md).
 
 ## Design credits
 
