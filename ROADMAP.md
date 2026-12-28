@@ -33,17 +33,20 @@ Compare the output with **Device Manager → Processors** and **Display adapters
 
 ### Work checklist
 
-The implementation checks below use simulated Windows responses. Both hardware checks remain open.
+Automated inventory tests use simulated Windows responses. Separate inventory runs on a physical Windows laptop and desktop confirmed device discovery on both systems.
+
+See the [development guide](docs/development-guide.md) for the inventory walkthrough and manual checks.
 
 - [x] List processor and display adapter names through Windows CIM.
 - [x] Test a simulated response containing two adapters.
 - [x] Explain how to run the demo when inventory is unavailable outside Windows.
 - [x] Verify hardware discovery on a physical Windows laptop.
+- [x] Verify hardware discovery on a physical Windows desktop.
 - [x] Add CPU manufacturer, physical core count and logical processor count. Show unknown values as unavailable.
 - [x] Give each adapter a separate local identity so two cards with the same model name can be distinguished.
 - [x] Preserve available results when one hardware query fails. Identify which query failed.
 - [x] Test duplicate model names, empty results, missing fields and a timed-out query.
-- [ ] Update the README with a short example of the verified output.
+- [x] Update the README with a short example of the verified output.
 
 ### Hardware checks
 
@@ -58,6 +61,22 @@ The implementation checks below use simulated Windows responses. Both hardware c
 Tested on Windows using Python 3.14.11.
 
 For each check, record the Windows version, Python version, expected devices and any missing or unexpected entries. Keep machine names, serial numbers and personal paths out of shared results. Follow the [reporting guide](.github/CONTRIBUTING.md#report-a-problem) for reproducible issues.
+
+#### Windows inventory comparison (v0.1.1)
+
+| Windows inventory | Laptop | Desktop |
+| --- | --- | --- |
+| Python | 3.14.11 | 3.14.7 |
+| Processor | Intel Core i7-10870H | Intel Core i9-14900K |
+| Manufacturer | GenuineIntel | GenuineIntel |
+| Physical cores | 8 | 24 |
+| Logical processors | 16 | 32 |
+| Display adapter 1 | NVIDIA GeForce RTX 3070 Laptop GPU | NVIDIA GeForce RTX 4090 |
+| Display adapter 2 | Intel UHD Graphics | No second adapter reported |
+| v0.1.1 automated tests | 16/16 passed | 16/16 passed |
+| Dashboard | Profiles showed all three devices | Snapshot generated |
+
+Windows returned two display adapters on the laptop and one on the desktop. The desktop scan alone cannot explain why integrated graphics did not appear. Neither check measured live temperatures.
 
 ## v0.1.1 — Dashboard hardware identification
 

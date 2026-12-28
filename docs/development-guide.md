@@ -1,0 +1,249 @@
+# ThermalWatch development guide
+
+[Quick start](../README.md#quick-start) · [Architecture](architecture.md) · [Recording lab](algorithms.md) · [Roadmap](../ROADMAP.md)
+
+**Scope · v0.1.1** — ThermalWatch can identify hardware on Windows and replay a simulated interruption. The most useful question to ask while reading the code is *where did this value come from?*
+
+For example, Profiles can list two graphics adapters beside a single GPU temperature chart. Windows supplied both adapter names. A JavaScript function generated the chart. Neither adapter reported that temperature.
+
+## 1. Trace a reading back to its source
+
+Run commands from the repository root. The current Python modules use the standard library. The inventory and dashboard launchers also require Windows PowerShell.
+
+| Start here | What happens | Where to look |
+| --- | --- | --- |
+| `python -m thermalwatch inventory` | Windows returns processor and display adapter details. | Terminal output and warnings |
+| `python -m thermalwatch.dashboard` | A fresh scan supplies names to the browser. | `output/dashboard.html` |
+| Open `prototype/index.html` directly | The browser loads the sample without a hardware scan. | The hardware panel explains how to run the launcher. |
+| `python -m thermalwatch demo` | Python generates a synthetic session. | `output/demo/session.sqlite` and `output/demo/readings.csv` |
+
+The browser and Python implement the same example independently. Editing the database will have no effect on the browser chart.
+
+```mermaid
+flowchart TD
+    A["Windows CIM"] --> B["discover()"]
+    B --> C["Inventory command"]
+    B --> D["Dashboard launcher"]
+    C --> E["Terminal device list"]
+    D --> F["Local HTML snapshot"]
+    F --> G["Monitor and Profiles"]
+    H["Browser simulation"] --> G
+    I["Python simulation"] --> J["SQLite session"]
+    J --> K["CSV export"]
+    J --> L["First-minute medians"]
+```
+
+## 2. Follow a Windows inventory request
+
+Python loads [the package](../thermalwatch/__init__.py) and runs [__main__.py](../thermalwatch/__main__.py). The argument parser requires an explicit command. Running `inventory` leaves the recording directory untouched.
+
+In [inventory.py](../thermalwatch/inventory.py), follow these functions in order.
+
+1. **`discover()`** checks the platform and queries processors and display adapters separately. Each query has a 20-second timeout. An adapter timeout can still leave a usable CPU result.
+2. **`query()`** asks PowerShell to read selected fields from `Win32_Processor` or `Win32_VideoController`. These Windows management classes expose device information through CIM. PowerShell returns JSON. Python checks that the decoded result is a list of records.
+3. **`normalize()`** turns each record into a frozen `Device` dataclass. Its fields give the rest of the program a consistent vocabulary. A missing model becomes `Unavailable`. An invalid core count becomes `None`.
+4. **`describe()`** formats the terminal output. Warnings go to the error stream so a caller can handle them separately. If no devices remain, the inventory command reports an error.
+
+### Exercise — distinguish identical cards
+
+Run this in a Python console opened at the project root. It works without Windows because the example supplies its own input.
+
+```python
+from thermalwatch.inventory import normalize
+
+# Simulate two adapters that share a model name.
+rows = [
+    {"Name": "Example GPU", "DeviceID": "VideoController1"},
+    {"Name": "Example GPU", "DeviceID": "VideoController2"},
+]
+cards = normalize("Display adapter", rows)
+
+# Each row needs a separate identity within this scan.
+assert cards[0].model == cards[1].model
+assert cards[0].key != cards[1].key
+for card in cards:
+    print(card.key, card.model)
+```
+
+The ordinal in `display-1` depends on enumeration order. Windows can change that order after a reboot. A future recorder needs a reliable way to match a sensor to a device before comparing sessions. Pairing the first Windows adapter with the first GPU returned by a sensor library could mislabel a reading.
+
+### Windows hardware checks
+
+| Windows inventory | Laptop | Desktop |
+| --- | --- | --- |
+| Python | 3.14.11 | 3.14.7 |
+| Processor | Intel Core i7-10870H | Intel Core i9-14900K |
+| Manufacturer | GenuineIntel | GenuineIntel |
+| Physical cores | 8 | 24 |
+| Logical processors | 16 | 32 |
+| Display adapter 1 | NVIDIA GeForce RTX 3070 Laptop GPU | NVIDIA GeForce RTX 4090 |
+| Display adapter 2 | Intel UHD Graphics | No second adapter reported |
+| v0.1.1 automated tests | 16/16 passed | 16/16 passed |
+| Dashboard | Profiles showed all three devices | Snapshot generated |
+
+Windows returned two display adapters on the laptop and one on the desktop. The desktop scan alone cannot explain why integrated graphics did not appear. Neither check measured live temperatures.
+
+**Why both machines matter.** The old prototype showed an i9-14900K and RTX 4090 on every computer. Those names happen to match this desktop. The laptop exposed the bug. To check the fix on the desktop, compare the generated inventory with the terminal output, then open the template directly. The template should show launch instructions without any model names.
+
+## 3. Follow the dashboard launcher
+
+Running `python -m thermalwatch.dashboard` executes [dashboard.py](../thermalwatch/dashboard.py) directly. Its `main()` calls `discover()`, passes the result to `build()` and asks the default browser to open the saved page.
+
+- **`render_inventory()`** escapes model names, labels and warning messages before inserting them into HTML. A name containing `<` should appear as text.
+- **`build()`** reads [index.html](../prototype/index.html), checks the two inventory placeholders and fills both panels. It adjusts the relative paths to [styles.css](../prototype/styles.css) and [script.js](../prototype/script.js) before writing the snapshot.
+- **`profile(k)`** in JavaScript changes the visible inventory rows and sample series. The selector is scoped to Profiles so filtering leaves Monitor intact.
+
+| Profiles selection | Expected laptop inventory | Sample chart |
+| --- | --- | --- |
+| All components | Processor and both adapters | CPU and GPU |
+| GPU only | NVIDIA and Intel adapters | One simulated GPU series |
+| CPU only | Intel processor | One simulated CPU series |
+
+On the desktop, expect **GPU only** to list the RTX 4090 and **CPU only** to list the i9-14900K. Check that **All components** restores both. Snapshot generation succeeded on this machine. The filter behavior still needs a visual check.
+
+A browser refresh reloads the saved file. Rerun the launcher to query Windows again. Keep the snapshot beside the original project structure so its asset links resolve. The generated file contains local hardware details. Review it before sharing. The [ignore rules](../.gitignore) keep ordinary generated output out of commits.
+
+### Why the snapshot exists
+
+The original prototype displayed fixed model names. The launcher lets the same template work on different machines without writing a user's device information into source files. It also avoids running a server for a one-time inventory. Live updates will require a different data path.
+
+## 4. Reproduce the interruption
+
+Use a fresh destination each time. The demo refuses to overwrite a recording directory.
+
+```powershell
+# Give each practice session its own folder.
+$run = Join-Path "output" ("lab-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
+python -m thermalwatch demo --out $run
+
+# Group CSV rows by their quality label.
+Import-Csv (Join-Path $run "readings.csv") | Group-Object quality
+```
+
+In [demo.py](../thermalwatch/demo.py), `samples(second)` returns GPU core temperature, CPU package temperature and GPU power in the order defined by `CHANNELS`. Keep the tuple and channel definitions aligned. Swapping the first two values would produce plausible numbers under the wrong labels.
+
+| Elapsed time | Observation | Why it matters |
+| --- | --- | --- |
+| 00:00–00:59 | 60 values per channel | Reference window for the median |
+| 01:10 | GPU warming term begins at zero | The simulated rise follows the reference window. |
+| 01:38 | GPU 72°C, CPU 65°C, GPU power 350 W | Both sine terms cross zero here. |
+| 01:52 | Last valid sample | The last observation available for comparison |
+| 01:53–02:00 | Eight missing timestamps | No measured value can be inferred across the gap. |
+
+The loop includes both endpoints, so a 120-second span contains 121 timestamps. Three channels produce **363 rows**. Expect **339 valid** and **24 missing**. The demo creates the gap deliberately. A real freeze could stop the program before it writes any missing rows.
+
+## 5. Read the database
+
+[The SQL schema](../thermalwatch/schema.sql) separates a recording from its channels and their observations.
+
+| Table | One row represents | Important constraint |
+| --- | --- | --- |
+| `sessions` | A run with a source and state | State is recording, complete or interrupted. |
+| `channels` | One sensor on one device in a run | Session, device key and sensor form a unique combination. |
+| `readings` | One channel at one elapsed millisecond | The channel and elapsed time form the primary key. |
+
+A valid reading requires a numeric value. The schema uses SQL `NULL` for missing, timed-out and stale values. Replacing a missing temperature with zero would invent a cooling event and distort the statistics.
+
+Open the generated database in a SQLite viewer and run this query.
+
+```sql
+-- Count all rows, then count only rows with a numeric observation.
+SELECT c.device_key, c.sensor, c.unit,
+       COUNT(*) AS total_rows,
+       COUNT(r.value) AS observed,
+       COUNT(*) - COUNT(r.value) AS unavailable,
+       MAX(CASE WHEN r.quality = 'valid' THEN r.elapsed_ms END) AS last_valid_ms
+FROM channels AS c
+JOIN readings AS r ON r.channel_id = c.id
+WHERE c.session_id = 1
+GROUP BY c.id, c.device_key, c.sensor, c.unit
+ORDER BY c.id;
+```
+
+Each channel should show **121 total, 113 observed, 8 unavailable and 112000 last valid milliseconds**. The difference between the two counts works because `COUNT(column)` skips SQL nulls.
+
+### Transactions and exports
+
+`record()` enables foreign keys, write-ahead logging and full synchronization. Each timestamp gets a transaction containing all three observations. An insertion failure rolls back that timestamp as a group. Frequent commits cost extra storage operations, a trade-off to measure when live sampling begins.
+
+`export()` joins readings with their channels so the CSV includes units, sensor names and device labels. Python writes the CSV in exclusive creation mode to protect earlier exports. The demo uses a fresh database and assumes channel IDs start at one. A recorder that reuses a database must use the IDs actually assigned by SQLite.
+
+## 6. Interpret the sample
+
+The reference window selects valid readings with `elapsed_ms < 60000`. Python's `statistics.median` sorts the values conceptually and takes the middle value, averaging the two middle values for an even count. Keep channels and units separate.
+
+```python
+from statistics import median
+from thermalwatch.demo import samples
+
+# Use the same first minute as the recorder.
+baseline = median(samples(second)[0] for second in range(60))
+gpu_at_98 = samples(98)[0]
+
+# Round only for display so the comparison keeps its original precision.
+print(f"Reference {baseline:.1f} C, change {gpu_at_98 - baseline:+.1f} C")
+```
+
+The GPU is about 14°C above its first-minute median at 01:38. That difference alone cannot establish a cooling failure. The workload, sensor limits and remaining eight seconds are unknown. See [the algorithm exercises](algorithms.md) for a manual median implementation.
+
+In the browser, `draw()` updates the replay cursor and cards. `jump()` moves to an event. Compare 01:52 with 01:53 to see how the interface handles loss of data. A manually started browser demo session is temporary. The Python demo writes files independently.
+
+## 7. Test a change
+
+```powershell
+# Run the full suite from the checkout root.
+python -m unittest discover -s tests -v
+```
+
+The v0.1.1 suite contains 16 tests.
+
+| Test module | Count | What failures can reveal |
+| --- | ---: | --- |
+| [test_inventory.py](../tests/test_inventory.py) | 8 | A malformed response crashes discovery, a timeout loses other devices, or two labels collide. |
+| [test_dashboard.py](../tests/test_dashboard.py) | 4 | A snapshot loses adapters, retains stale names, breaks asset references or renders unsafe text. |
+| [test_recording.py](../tests/test_recording.py) | 4 | An invalid reading reaches storage, a reference value changes, or the export or gap is wrong. |
+
+The [GitHub Actions workflow](../.github/workflows/tests.yml) runs on pushes and pull requests. Its matrix pairs Windows and Ubuntu with Python 3.12 and 3.14. Each job runs tests and the demo. Windows jobs also invoke inventory. A hosted runner has its own devices, so the physical checks document how the application behaves on two different Windows configurations.
+
+### Manual check after a dashboard change
+
+1. Compare the terminal inventory with Device Manager. Use Task Manager for CPU core and logical processor counts.
+2. Launch the dashboard and compare Monitor and Profiles with the terminal results.
+3. Try all three profile filters. Return to Monitor and check that every adapter remains visible.
+4. Open the template directly and confirm it gives launch instructions without claiming to have scanned hardware.
+5. Check the transition from 01:52 to 01:53. The display should show a gap instead of a zero reading.
+
+## 8. Prepare a contribution
+
+Start with a focused branch from an updated `master`. Reproduce the problem, add a test when possible, and make the smallest change that addresses it. Review `git diff` and `git diff --check` before staging files. New files appear in `git status` and enter the staged diff after `git add`.
+
+Use the pull request to explain the behavior, the checks performed and any hardware limitations. Follow the [contribution guide](../.github/CONTRIBUTING.md). Keep source changes and local recordings separate.
+
+| Document | Update it when… |
+| --- | --- |
+| [README](../README.md) | A command, file or user-visible behavior changes. |
+| [Roadmap](../ROADMAP.md) | A milestone or verification step changes status. |
+| [Changelog](../CHANGELOG.md) | Preparing a release with user-facing changes. |
+| [Architecture](architecture.md) | Component responsibilities or data flow change. |
+| This guide | A new code path, design decision or reproducible exercise needs explanation. |
+
+The v0.1.0 release introduced Windows discovery. The v0.1.1 patch corrected dashboard identification. A branch groups related work, a merge brings it into the shared history, and an annotated tag identifies a release commit. A documentation-only update can be merged without publishing a new version.
+
+## 9. Next engineering question
+
+Can ThermalWatch obtain one real temperature and identify its source? For v0.2.0, the useful result is a device, sensor name, value, unit and provider, or a specific reason the reading is unavailable. Keep demo data confined to demo paths. A missing sensor must never silently trigger a simulated substitute.
+
+Later milestones cover manual recording, interruption recovery, workload profiles, anomaly detection and replay. The [roadmap](../ROADMAP.md) tracks their status.
+
+## Glossary
+
+| Term | Meaning in ThermalWatch |
+| --- | --- |
+| CIM | Common Information Model, used here to query Windows device information. |
+| Inventory | Devices visible during one scan. |
+| Telemetry | Measurements collected over time, such as temperature or power. |
+| Channel | One device and sensor combination with a defined unit. |
+| Snapshot | A saved view of the inventory at launch time. |
+| Baseline | A reference statistic from a defined interval. |
+| Transaction | A group of database changes that commit or roll back together. |
+| Regression | A change that breaks behavior that previously worked. |
