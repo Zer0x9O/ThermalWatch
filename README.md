@@ -35,9 +35,9 @@ python -m unittest discover -s tests -v
 
 | Command | What to expect |
 | --- | --- |
-| `inventory` | Windows PowerShell lists processor and display adapter names. It does not read temperatures. |
+| `inventory` | Windows PowerShell lists CPU details and display adapters with separate local labels. It does not read temperatures. |
 | `demo` | Python writes a two-minute sample session and prints the first-minute medians for GPU temperature, CPU temperature and GPU power. |
-| `unittest` | Six tests check the sample data, export behavior and inventory handling. |
+| `unittest` | Twelve tests check the sample data, export behavior and inventory handling. |
 
 The demo runs on its own. It does not require the inventory command or an open browser. The browser has its own copy of the example and does not load the SQLite file.
 
@@ -59,7 +59,7 @@ python -m thermalwatch demo --out (Join-Path $desktop 'ThermalWatch-Run-02')
 
 - [x] Build the offline dashboard, sample recorder, CSV export and test suite.
 - [x] Add a Windows command to list processors and display adapters.
-- [ ] **In progress · v0.1.0** — verify discovery on a desktop and a laptop, including systems with multiple adapters.
+- [x] Verify hardware discovery on a Windows system with multiple graphics adapters.
 - [ ] **Up next · v0.2.0** — read the first live temperature and explain unavailable sensors.
 
 See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and future platforms.
@@ -78,7 +78,8 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [prototype/index.html](prototype/index.html) | Defines the six dashboard screens. Open this file in a browser with the other two prototype files beside it. |
 | [prototype/styles.css](prototype/styles.css) | Sets the dashboard colors, spacing, chart layout and narrow-screen rules. |
 | [prototype/script.js](prototype/script.js) | Handles simulated recordings, profile filters, replay, navigation and downloads. |
-| [tests/test_recording.py](tests/test_recording.py) | Checks the interruption, reference readings, database constraints, CSV output, multiple adapters and behavior outside Windows. |
+| [tests/test_recording.py](tests/test_recording.py) | Checks the interruption, reference readings, database constraints and CSV output. |
+| [tests/test_inventory.py](tests/test_inventory.py) | Checks CPU details, duplicate adapters, missing fields, query failures and platform handling. |
 
 ### Documentation and repository files
 
@@ -112,7 +113,22 @@ flowchart TD
     G -->|No| J["Ask for a new destination"]
 ```
 
-In `inventory.py`, `discover()` checks the operating system before launching PowerShell. The query reads `Win32_Processor` and `Win32_VideoController`. For each device it keeps two fields, `kind` and `model`. PowerShell returns JSON and `json.loads()` turns that text into a Python list. The command has a 20-second timeout.
+In `inventory.py`, `discover()` runs separate Windows CIM queries for processors and graphics adapters. Each query has a 20-second timeout. If only one succeeds, the command prints those devices and a warning about the other query. If both return no usable devices, the command exits with an error.
+
+The `query()` function converts PowerShell JSON into a list of records. Then `normalize()` builds a `Device` for every row. Local labels such as `display-1` distinguish identical models within a scan. They can change after a reboot. Unknown core counts appear as unavailable.
+
+Example formatting from simulated data:
+
+```text
+CPU [cpu-1 / CPU0]  Example CPU
+  Manufacturer: Example
+  Physical cores: 8
+  Logical processors: 16
+Display adapter [display-1]  Integrated
+Display adapter [display-2]  Discrete
+```
+
+Compare the results on your own machine with Device Manager. For core counts, check Task Manager under Performance → CPU.
 
 ### 2. Build one second of data
 

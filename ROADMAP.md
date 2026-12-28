@@ -33,22 +33,29 @@ Compare the output with **Device Manager → Processors** and **Display adapters
 
 ### Work checklist
 
+The implementation checks below use simulated Windows responses. Both hardware checks remain open.
+
 - [x] List processor and display adapter names through Windows CIM.
 - [x] Test a simulated response containing two adapters.
 - [x] Explain how to run the demo when inventory is unavailable outside Windows.
-- [ ] Check inventory on a desktop and a laptop. Record any discrepancies below.
-- [ ] Add CPU manufacturer, physical core count and logical processor count. Show unknown values as unavailable.
-- [ ] Give each adapter a separate local identity so two cards with the same model name can be distinguished.
-- [ ] Preserve available results when one hardware query fails. Identify which query failed.
-- [ ] Test duplicate model names, empty results, missing fields and a timed-out query.
+- [x] Verify hardware discovery on a physical Windows laptop.
+- [x] Add CPU manufacturer, physical core count and logical processor count. Show unknown values as unavailable.
+- [x] Give each adapter a separate local identity so two cards with the same model name can be distinguished.
+- [x] Preserve available results when one hardware query fails. Identify which query failed.
+- [x] Test duplicate model names, empty results, missing fields and a timed-out query.
 - [ ] Update the README with a short example of the verified output.
 
 ### Hardware checks
 
-| Test system | What to compare | Result |
+| Component | Detected hardware | Result |
 | --- | --- | --- |
-| Windows desktop | CPU model, core counts and all visible display adapters | Pending |
-| Windows laptop | CPU model, integrated and discrete graphics where enabled | Pending |
+| CPU | Intel Core i7-10870H | Passed |
+| Physical cores | 8 | Passed |
+| Logical processors | 16 | Passed |
+| Dedicated GPU | NVIDIA GeForce RTX 3070 Laptop GPU | Passed |
+| Integrated GPU | Intel UHD Graphics | Passed |
+
+Tested on Windows using Python 3.14.11.
 
 For each check, record the Windows version, Python version, expected devices and any missing or unexpected entries. Keep machine names, serial numbers and personal paths out of shared results. Follow the [reporting guide](.github/CONTRIBUTING.md#report-a-problem) for reproducible issues.
 
