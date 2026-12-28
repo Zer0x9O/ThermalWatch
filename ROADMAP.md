@@ -1,0 +1,125 @@
+# ThermalWatch roadmap
+
+**Current milestone — v0.1.0, Windows hardware discovery**
+
+We want to answer one question after a freeze. Did the sensors record unusual heat before the computer stopped responding? The first release needs to identify the hardware reliably before we can interpret its readings.
+
+[Quick start](README.md#quick-start) · [Hardware checks](#hardware-checks) · [Planned releases](#planned-releases) · [Platform support](#platform-support)
+
+Version numbers describe the intended release order. A checked box means the work is complete. Published releases will have their own changelog.
+
+## Project foundation
+
+- [x] Build the six-page offline dashboard prototype.
+- [x] Show CPU and GPU profiles together with filters for individual components.
+- [x] Add replay controls, event markers and visible gaps in the temperature chart.
+- [x] Write a Windows inventory command for processors and display adapters.
+- [x] Save simulated readings to SQLite and export them to CSV.
+- [x] Add an algorithm exercise, automated tests and a GitHub Actions workflow.
+
+## v0.1.0 — Hardware discovery
+
+### Start here
+
+Open PowerShell in the repository root and run these commands in a regular user session.
+
+```powershell
+python --version
+python -m unittest discover -s tests -v
+python -m thermalwatch inventory
+```
+
+Compare the output with **Device Manager → Processors** and **Display adapters**. Windows may repeat a processor name for each logical processor. Compare CPU model names rather than counting those entries. Check each display adapter separately, including integrated graphics.
+
+### Work checklist
+
+- [x] List processor and display adapter names through Windows CIM.
+- [x] Test a simulated response containing two adapters.
+- [x] Explain how to run the demo when inventory is unavailable outside Windows.
+- [ ] Check inventory on a desktop and a laptop. Record any discrepancies below.
+- [ ] Add CPU manufacturer, physical core count and logical processor count. Show unknown values as unavailable.
+- [ ] Give each adapter a separate local identity so two cards with the same model name can be distinguished.
+- [ ] Preserve available results when one hardware query fails. Identify which query failed.
+- [ ] Test duplicate model names, empty results, missing fields and a timed-out query.
+- [ ] Update the README with a short example of the verified output.
+
+### Hardware checks
+
+| Test system | What to compare | Result |
+| --- | --- | --- |
+| Windows desktop | CPU model, core counts and all visible display adapters | Pending |
+| Windows laptop | CPU model, integrated and discrete graphics where enabled | Pending |
+
+For each check, record the Windows version, Python version, expected devices and any missing or unexpected entries. Keep machine names, serial numbers and personal paths out of shared results. Follow the [reporting guide](.github/CONTRIBUTING.md#report-a-problem) for reproducible issues.
+
+### Ready to move on?
+
+Close this milestone when both hardware checks are documented, each visible adapter can be distinguished, partial failures are clear and the automated tests pass. Device discovery alone says nothing about which temperatures are readable.
+
+The first task for **v0.2.0** is to read one real temperature and display its component, sensor, unit and source. If access fails, show the reason. Keep simulated readings confined to the demo.
+
+## Planned releases
+
+### v0.2.0 — Live sensor collection
+
+- [ ] Read a real temperature and show the component, sensor, value, unit and provider.
+- [ ] Distinguish an unsupported sensor from denied access, a timeout or a stale reading.
+- [ ] Compare readings on physical hardware and document which devices were tested.
+
+### v0.3.0 — Recording engine
+
+- [ ] Start and stop recording manually. Keep recording when the browser closes.
+- [ ] Commit each timestamp to SQLite and recover the last complete batch after an interruption.
+- [ ] Test an abrupt exit during a write. Mark the session interrupted and leave any unknown end time blank.
+
+### v0.4.0 — Thermal profiling
+
+- [ ] Build a separate reference for each sensor using comparable workloads.
+- [ ] Show all components together by default and let users filter by component.
+- [ ] Show how many valid samples support each reference and flag insufficient history.
+
+### v0.5.0 — Anomaly detection
+
+- [ ] Detect sustained temperature changes and record the readings behind each finding.
+- [ ] Report hardware throttle flags separately from statistical deviations.
+- [ ] Test short spikes, gradual rises and missing samples. Measure false alerts and detection delay.
+
+### v0.6.0 — Thermal replay
+
+- [ ] Replay stored sessions with a shared cursor, playback controls and event markers.
+- [ ] Compare two recordings and jump directly to the last valid reading.
+- [ ] Check that the chart leaves gaps wherever a sensor stopped reporting.
+
+### v0.7.0 — Dashboard integration
+
+- [ ] Connect all six dashboard pages to the local recorder through the [planned API](docs/architecture.md).
+- [ ] Reopen the browser during a recording and verify that readings appear once and in order.
+- [ ] Keep sample sessions visibly separate from hardware recordings.
+
+### v0.8.0 — Reporting and exports
+
+- [ ] Let users save CSV, JSON and standalone HTML reports to the Desktop or another folder.
+- [ ] Include sensor coverage and missing intervals. Exclude personal paths and device serial numbers by default.
+- [ ] Compare exported readings with the saved session and replay cursor.
+
+### v0.9.0 — Release candidate
+
+- [ ] Test the Python entry point, portable executable and Windows service installer on clean systems.
+- [ ] Measure CPU, memory and disk use during extended recordings.
+- [ ] Review dependency licenses, update instructions and test removal of the service.
+
+### v1.0.0 — Stable Windows release
+
+- [ ] Verify discovery, capture, interruption recovery, replay and export on the documented hardware matrix.
+- [ ] Publish tested configurations, known limitations, installation instructions and release notes.
+
+## Platform support
+
+Windows comes first. The order below reflects development priorities. Each port needs its own sensor checks before we claim support.
+
+1. **Linux** — start with hardware monitoring interfaces and reuse the recording format.
+2. **Android** — evaluate available thermal readings and background recording limits.
+3. **macOS** — verify which measurements or system thermal states are available on physical hardware.
+4. **iPhone** — test thermal state reporting and session behavior on a device.
+
+If a platform reports only a thermal state, show that state directly. Never convert it into a guessed temperature.
