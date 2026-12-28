@@ -1,1 +1,5 @@
-prototype/index.html -linguist-detectable
+# Include recognized file types throughout the project.
+* linguist-detectable
+
+# Resolve ambiguous SQL dialects consistently.
+*.sql linguist-language=SQL

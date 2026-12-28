@@ -1,0 +1,333 @@
+/* Amber identifies GPU readings and blue identifies CPU readings throughout the dashboard. */
+* {
+    box-sizing:border-box;
+}
+body {
+    --a:#f5bd77;
+    --b:#98c5ff;
+    --m:#adbaca;
+    background:#15171a;
+    color:#f4f6fa;
+    margin:0;
+    font:15px/1.45 system-ui;
+    font-variant-numeric:tabular-nums;
+}
+nav,header,.line,.controls,.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+nav,header,.line {
+    justify-content:space-between;
+}
+nav {
+    background:#0e1012;
+    border-bottom:1px solid #32363b;
+    padding:14px 4%;
+}
+main {
+    width:min(1320px,93%);
+    margin:20px auto;
+}
+button,select {
+    background:#24272b;
+    color:inherit;
+    border:1px solid #393d42;
+    border-radius:7px;
+    font:inherit;
+    padding:8px 13px;
+    cursor:pointer;
+}
+button:hover {
+    border-color:var(--a);
+}
+button[aria-pressed=true],#play {
+    background:var(--a);
+    color:#171819;
+    font-weight:600;
+}
+small {
+    color:var(--m);
+    font:600 12px/1.5 monospace;
+    letter-spacing:1px;
+}
+.brand {
+    font-size:23px;
+    font-weight:650;
+    letter-spacing:-.8px;
+}
+.brand svg {
+    width:39px;
+}
+.tabs {
+    display:flex;
+    gap:clamp(12px,3vw,48px);
+    overflow:auto;
+    color:var(--m);
+    border-bottom:1px solid #393b40;
+    margin-top:13px;
+}
+.tabs span {
+    padding:14px 0;
+}
+.tabs b {
+    padding:14px 0;
+    color:var(--a);
+    border-bottom:3px solid;
+}
+h1 {
+    font-size:30px;
+    letter-spacing:-1px;
+    margin:21px 0 14px;
+}
+h2 {
+    font-size:16px;
+    margin:0;
+}
+p {
+    margin:6px 0;
+    color:var(--m);
+}
+.blue {
+    color:var(--b);
+}
+.gold {
+    color:var(--a);
+}
+.grid {
+    display:grid;
+    gap:14px;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-areas:"plot plot gpu cpu" "plot plot log log" "watts watts log log" "note note note note";
+}
+.b .grid {
+    grid-template-areas:"plot plot plot plot" "gpu cpu watts log" "note note note log";
+}
+/* The investigation layout puts the finding above the chart and keeps the event log alongside it. */
+.c .grid {
+    grid-template-areas:"note note note log" "plot plot plot log" "gpu cpu watts log";
+}
+article {
+    padding:18px;
+    background:#1e2024;
+    border:1px solid #34373d;
+    border-radius:11px;
+    min-width:0;
+}
+.metric {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+}
+strong {
+    font-size:clamp(29px,3vw,44px);
+    letter-spacing:-1.4px;
+}
+#chart {
+    display:block;
+    width:100%;
+    cursor:crosshair;
+    margin-top:13px;
+}
+.event {
+    display:flex;
+    text-align:left;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    margin-top:8px;
+    border:1px solid transparent;
+    font-size:14px;
+    padding:10px;
+}
+.event.active {
+    border-color:var(--a);
+    background:#302b25;
+}
+.event time {
+    color:var(--a);
+    font-family:monospace;
+}
+.controls {
+    margin-top:16px;
+}
+input {
+    flex:1;
+    min-width:90px;
+    accent-color:var(--a);
+}
+#original svg {
+    width:100%;
+}
+footer {
+    margin:16px 0;
+    color:var(--m);
+    font-size:13px;
+}
+.c #events {
+    display:grid;
+    gap:12px;
+}
+.c .event {
+    padding:20px 10px;
+}
+/* Stack the chart and event log on narrow screens while keeping the readings accessible. */
+@media(max-width:940px){
+.grid,.b .grid,.c .grid {
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:"plot plot" "gpu cpu" "watts watts" "log log" "note note";
+}
+.c .grid {
+    grid-template-areas:"note note" "log log" "plot plot" "gpu cpu" "watts watts";
+}
+.b .grid {
+    grid-template-areas:"gpu cpu" "watts watts" "plot plot" "note note" "log log";
+}
+article {
+    padding:12px;
+}
+.c .event {
+    padding:10px;
+}
+.c #events {
+    gap:0;
+}
+}
+[hidden] {
+    display:none!important;
+}
+.tabs button {
+    color:var(--m);
+    border:0;
+    background:none;
+    padding:15px 0;
+    border-radius:0;
+}
+.tabs button[aria-pressed=true] {
+    background:none;
+    color:var(--a);
+    border-bottom:3px solid var(--a);
+}
+.cols {
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:16px;
+}
+section:not(#Replay) article {
+    margin-bottom:16px;
+    padding:24px;
+}
+section:not(#Replay) h2 {
+    font-size:21px;
+    margin:6px 0;
+}
+.row {
+    border-top:1px solid #393e44;
+    margin-top:18px;
+    padding:16px 0;
+}
+.primary {
+    background:var(--a);
+    color:#15171a;
+    font-weight:650;
+}
+.bin {
+    display:grid;
+    grid-template-columns:55px 1fr 40px;
+    align-items:center;
+    gap:10px;
+    margin:25px 0;
+}
+.bin>div,#live {
+    background:#16181c;
+}
+#live {
+    margin:20px 0;
+    width:100%;
+    background:repeating-linear-gradient(#191b1f 0 39px,#34383c 39px 40px);
+}
+button:focus-visible {
+    outline:2px solid var(--b);
+}
+@media(max-width:800px){.cols {
+    grid-template-columns:1fr;
+}
+.tabs {
+    gap:19px;
+}
+}
+.filters {
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin:0 0 18px;
+}
+.filters [aria-pressed=true] {
+    background:#ebeff5;
+    color:#17191d;
+}
+#choose0[aria-pressed=true] {
+    background:var(--a);
+}
+#choose1[aria-pressed=true] {
+    background:var(--b);
+}
+.bucket {
+    display:grid;
+    grid-template-columns:46px 1fr;
+    align-items:center;
+    gap:10px;
+    padding:7px 0;
+    border-bottom:1px solid #33363c;
+}
+.sample {
+    display:grid;
+    grid-template-columns:38px 1fr 26px;
+    align-items:center;
+    font-size:12px;
+    gap:8px;
+}
+.track {
+    background:#16181c;
+    border-radius:3px;
+    overflow:hidden;
+}
+.track i {
+    display:block;
+    height:10px;
+    background:currentColor;
+}
+.reading {
+    margin:15px 0;
+    padding-bottom:14px;
+    border-bottom:1px solid #383d44;
+}
+.reading strong {
+    font-size:30px;
+    display:block;
+}
+.reading p {
+    font-size:14px;
+}
+
+/* Place replay panels in the named areas shared by desktop and mobile layouts. */
+.area-plot {
+    grid-area:plot;
+}
+.area-gpu {
+    grid-area:gpu;
+}
+.area-cpu {
+    grid-area:cpu;
+}
+.area-watts {
+    grid-area:watts;
+}
+.area-log {
+    grid-area:log;
+}
+.area-note {
+    grid-area:note;
+}

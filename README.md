@@ -75,7 +75,9 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [thermalwatch/inventory.py](thermalwatch/inventory.py) | Asks Windows for processor and display adapter names and converts the results to Python records. |
 | [thermalwatch/demo.py](thermalwatch/demo.py) | Creates sample values, saves them in batches, exports the CSV and calculates the medians. |
 | [thermalwatch/schema.sql](thermalwatch/schema.sql) | Defines the database tables, their relationships and the rules for valid and missing readings. |
-| [prototype/index.html](prototype/index.html) | Contains the dashboard’s HTML, styles and JavaScript. Open the local file in a browser to use the prototype. |
+| [prototype/index.html](prototype/index.html) | Defines the six dashboard screens. Open this file in a browser with the other two prototype files beside it. |
+| [prototype/styles.css](prototype/styles.css) | Sets the dashboard colors, spacing, chart layout and narrow-screen rules. |
+| [prototype/script.js](prototype/script.js) | Handles simulated recordings, profile filters, replay, navigation and downloads. |
 | [tests/test_recording.py](tests/test_recording.py) | Checks the interruption, reference readings, database constraints, CSV output, multiple adapters and behavior outside Windows. |
 
 ### Documentation and repository files
