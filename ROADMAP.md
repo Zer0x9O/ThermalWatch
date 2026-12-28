@@ -52,12 +52,6 @@ Compare the output with **Device Manager → Processors** and **Display adapters
 
 For each check, record the Windows version, Python version, expected devices and any missing or unexpected entries. Keep machine names, serial numbers and personal paths out of shared results. Follow the [reporting guide](.github/CONTRIBUTING.md#report-a-problem) for reproducible issues.
 
-### Ready to move on?
-
-Close this milestone when both hardware checks are documented, each visible adapter can be distinguished, partial failures are clear and the automated tests pass. Device discovery alone says nothing about which temperatures are readable.
-
-The first task for **v0.2.0** is to read one real temperature and display its component, sensor, unit and source. If access fails, show the reason. Keep simulated readings confined to the demo.
-
 ## Planned releases
 
 ### v0.2.0 — Live sensor collection
