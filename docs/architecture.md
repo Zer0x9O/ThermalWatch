@@ -1,0 +1,69 @@
+# ThermalWatch architecture
+
+## Why the recording comes first
+
+During a hard freeze the dashboard may be the first thing to stop responding. After a restart, the useful evidence is the last batch that made it to disk. The recorder should work even if the browser is closed.
+
+In the sample session the GPU moves from a first-minute median of 58°C to 72°C at 01:38 while power stays at 350 W. The final valid sample arrives at 01:52. We know the length of the gap because we wrote the fixture. In a real interruption the end time may be unknown. A missing thermal flag cannot clear a component of suspicion.
+
+## Files in this checkout
+
+| File | Responsibility |
+| --- | --- |
+| thermalwatch/__init__.py | Declares the package without starting sensors or opening files |
+| thermalwatch/__main__.py | Parses commands, selects the operation and reports user errors |
+| thermalwatch/inventory.py | Calls Windows CIM through PowerShell and returns component names |
+| thermalwatch/demo.py | Builds the sample, commits batches, computes medians and exports CSV |
+| thermalwatch/schema.sql | Creates the three recording tables and checks data quality |
+| prototype/index.html | Six offline screens with the Slate layout, Graphite colors and Caliper mark |
+| tests/test_recording.py | Verifies storage, export, gap handling and simulated inventory responses |
+| .github/workflows/tests.yml | Runs tests on Windows and Linux and exercises inventory on Windows |
+| .gitignore | Excludes local recordings, build products and development settings |
+
+The browser and Python demo use the same scenario independently. The browser rounds its values for display. The database retains full precision.
+
+## Recording format
+
+One session owns multiple channels. Each channel owns a time-ordered series. A channel identifies a device, sensor and unit. For example, gpu0 has separate core temperature and power channels. Device keys in this first schema are local to a recording.
+
+| Table | Primary key | Important fields |
+| --- | --- | --- |
+| sessions | id | source, created_utc, state |
+| channels | id | session_id, device_key, sensor, unit |
+| readings | channel_id and elapsed_ms | value, quality |
+
+The demo uses one fresh database per run. The single writer commits a full timestamp together, with foreign keys enabled, WAL journaling and synchronous FULL. A valid observation needs a number. A missing, stale or timed-out observation needs a null. No smoothing across gaps. A valid zero remains a zero.
+
+## Planned Windows application
+
+1. **Discovery.** Enumerate devices on demand. Add local adapter identifiers before matching sensors, since two cards can share a model name. Keep identifiers out of shared exports. Each read-only provider reports its channels, units, minimum sampling interval and access status. Evaluate a LibreHardwareMonitorLib bridge for general coverage and NVML for additional NVIDIA metrics. Prefer one source per channel. If a sensor is unsupported or permission is denied, explain that in Monitor.
+2. **Capture.** Start only on a manual request. Freeze the sensor list and JSON settings for the session. Use monotonic elapsed time plus UTC anchors. Time out slow providers independently. Persist the recording state before the first sample. Add schema versioning, provider metadata, per-channel availability and end times before real capture.
+3. **Recovery.** Acquire the single-writer lock before looking for abandoned sessions. Mark an unfinished recording interrupted, recover committed readings and report the last successful timestamp per channel. Never resume recording automatically. Test process termination against a disposable database, including an interruption halfway through a batch. The current demo explicitly marks its interruption and does not implement recovery.
+4. **Analysis.** Use statistics.median for the first reference. Later use NumPy for larger arrays and scaled Manhattan distances between comparable workloads. Match on power and load before comparing temperature. Keep GPU core, GPU hotspot and CPU package separate. A combined chart shares axes, never a pooled temperature. Record the reference window, sensor, algorithm version and missing coverage with each finding. An explicit thermal slowdown flag establishes a limit event, not the cause of a freeze.
+5. **Presentation.** The background process owns capture. A per-user launcher opens the local dashboard. Use a loopback-only gateway, a one-time launch token, origin checks and user-scoped access to the service. Keep the web process unprivileged. A desktop companion handles Save As and resolves the user's Desktop. Avoid passing arbitrary filesystem paths to the service.
+
+## Planned dashboard contract
+
+| Screen | Request | Behavior |
+| --- | --- | --- |
+| Monitor | GET /devices, POST /sessions | List capabilities before Start. Reject a second active recording |
+| Monitor | POST /sessions/{id}/stop | Return the saved state even if Stop is repeated |
+| Profiles | GET /sessions/{id}/profiles | Return summaries by channel. Default to all components |
+| Anomalies | GET /sessions/{id}/findings | Include timestamps and a link to the matching replay position |
+| Replay | GET /sessions/{id}/readings?after_ms= | Page complete batches in ascending order. Preserve gaps |
+| Sessions | GET /sessions, GET /sessions/{id}/export | List recovered sessions and download sanitized data |
+| Settings | GET /settings, PUT /settings | Validate JSON and apply changes to the next session |
+
+Start with periodic requests for committed batches. Reconnecting clients resume from the last complete timestamp. Evaluate a streaming API only if measured latency calls for one. No network server is included in this checkout.
+
+## Delivery order
+
+- **Next milestone** — verify Windows inventory on a desktop and laptop. Add one read-only temperature provider and tests for multiple adapters, missing sensors and denied access. Display which sensors are real before enabling Start.
+- **Recorder** — manual Start and Stop, persistent sessions, interruption recovery and CSV export. Confirm the browser can close without ending a recording.
+- **Investigation** — connect the six screens, compare comparable workloads, validate event jumps and measure false alerts. Export offline HTML and CSV with optional notes.
+- **Distribution** — test the same core from Python, a portable Windows executable and a demand-start Windows service. Review provider licenses and required privileges before bundling.
+- **Later platforms** — Linux first, followed by Android, macOS and iPhone. Keep the recording format portable. Native mobile collectors may only expose thermal states. Keep those separate from readings in degrees Celsius.
+
+## First Windows check
+
+Run inventory in a normal PowerShell window. Compare the names and count with the CPU and display adapters in Device Manager. Record duplicate or virtual adapters separately. If a model is missing, preserve the error and OS version. The first provider test should show at least one labeled reading or an explicit reason that the sensor cannot be read.

@@ -1,0 +1,41 @@
+# Contributing to ThermalWatch
+
+A useful contribution can be as small as a set of steps that reproduces a missing reading. If you’re new to the project, start with the [README](../README.md) and try the sample session.
+
+## Report a problem
+
+Tell us what you ran, what you expected and what happened instead. Include the operating system, Python version and ThermalWatch revision if you know it. Say whether you used the browser prototype, the command-line demo or Windows inventory.
+
+For a hardware issue, include the component model, sensor name, expected unit and provider if known. For example, if Windows lists two graphics adapters and inventory shows only one, tell us which adapter is missing. The current inventory command lists devices. The dashboard still uses simulated readings.
+
+Remove computer names, account names, serial numbers and personal paths from screenshots and logs. If a few invented readings reproduce the problem, share those instead of a full recording.
+
+## Set up a local copy
+
+Fork the repository, clone your fork and open PowerShell in the folder containing README.md. We use Python 3.14 for development. The starter uses the standard library.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m unittest discover -s tests -v
+```
+
+The [architecture notes](../docs/architecture.md) describe how the recorder and dashboard will fit together. The [recording lab](../docs/algorithms.md) walks through the sample data.
+
+## Make a change
+
+Create a branch for one change. Follow the surrounding code style, use descriptive names and explain any non-obvious calculations. Keep hardware-specific calls separate from the code that stores and analyzes readings.
+
+When adding a sensor, document its unit, source and supported hardware. Explain what happens if the device disappears or access is denied. Keep a measured zero distinct from a missing value.
+
+## Check your work
+
+Run the test command above again. For a bug fix, include a test that reproduces the original failure. For a dashboard change, open the prototype and check the affected screens. If you change replay, step from 01:52 to 01:53 and confirm the chart leaves the gap blank.
+
+The [test workflow](workflows/tests.yml) runs on Windows and Ubuntu. It does not publish releases or push changes.
+
+## Open a pull request
+
+Describe the problem, summarize the change and list the checks you ran. Identify any physical hardware you tested and any results that came from simulated data. Update the documentation if a command or user-facing behavior changed.
+
+Contributions are made under the [MIT license](../LICENSE).
