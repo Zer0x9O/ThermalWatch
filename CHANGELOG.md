@@ -1,0 +1,23 @@
+# Changelog
+
+## v0.1.0 — Windows Hardware Discovery
+
+### Hardware inventory
+
+- List Windows processors and display adapters with `python -m thermalwatch inventory`.
+- Show the CPU manufacturer, physical core count and logical processor count. Missing fields appear as unavailable.
+- Give each display adapter a separate label within a scan, including adapters with identical model names.
+- Report a failed or timed-out query while preserving results from the other device class.
+
+### Recording demo
+
+- Create a simulated session in SQLite and export readings to CSV.
+- Explore the sample session in the offline dashboard. Compare CPU and GPU profiles, jump to events and inspect the eight-second gap at the end of the recording.
+
+### Verification and limitations
+
+All 12 automated tests passed on the merged branch. A Windows laptop running Python 3.14.11 reported an Intel Core i7-10870H with 8 physical cores and 16 logical processors, an NVIDIA GeForce RTX 3070 Laptop GPU and Intel UHD Graphics.
+
+The inventory command reads real device details. The dashboard and recording demo use synthetic temperatures. Live sensor collection is planned for v0.2.0.
+
+[Hardware discovery pull request](https://github.com/Zer0x9O/ThermalWatch/pull/1)
