@@ -43,7 +43,11 @@ tabs.forEach(b=>b.onclick=()=>page(b.textContent))
 function jump(n){page('Replay');draw(n)}
 window.onresize=()=>{if(!el('Replay').hidden)draw(t)}
 function profile(k){
- const sensors=['GPU core','CPU package'],models=['NVIDIA GeForce RTX 4090','Intel Core i9-14900K']
+ // Filter only the inventory rows inside Profiles. The Monitor list stays complete.
+ document.querySelectorAll('#Profiles [data-hardware]').forEach(row => {
+   row.hidden = k !== 2 && row.dataset.hardware !== (k === 0 ? 'gpu' : 'cpu')
+ })
+ const sensors=['GPU core','CPU package']
  // Filter 2 shows both sensors. Filters 0 and 1 isolate the GPU and CPU respectively.
  const selected=k===2?[0,1]:[k]
  for(let i=0;i<3;i++)el('choose'+i).setAttribute('aria-pressed',i===k)
@@ -54,7 +58,7 @@ function profile(k){
    const xs=Array.from({length:60},(_,s)=>val(s,i)).sort((a,b)=>a-b)
    // Round only for the histogram. Use the original values for the median.
    for(const x of xs)(bins[Math.round(x)]??=[0,0])[i]++
-   return '<div class="reading"><b class="'+(i?'blue':'gold')+'">'+sensors[i]+'</b><p>'+models[i]+'</p><strong>'+((xs[29]+xs[30])/2).toFixed(1)+'°C</strong>At 01:38 · '+val(98,i)+'°C</div>'
+   return '<div class="reading"><b class="'+(i?'blue':'gold')+'">'+sensors[i]+'</b><p>Simulated temperature</p><strong>'+((xs[29]+xs[30])/2).toFixed(1)+'°C</strong>At 01:38 · '+val(98,i)+'°C</div>'
  }).join('')
  // Scale both sets of bars against the same maximum so their lengths can be compared.
  const peak=Math.max(...Object.values(bins).flat())

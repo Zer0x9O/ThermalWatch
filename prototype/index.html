@@ -33,15 +33,13 @@
 <div class="line"><span class="gold" id="lg">GPU —</span><span class="blue" id="lc">CPU —</span><span id="lp">Power —</span></div>
 </article>
 
-<article><small>SAMPLE HARDWARE</small>
-<h2>Sensor coverage</h2>
-<p>GeForce RTX 4090</p>
-<div class="line row">Core &amp; board power <span class="blue">Available</span></div>
-<div class="line row">Hotspot <span>Unavailable</span></div>
-<p>Intel Core i9-14900K</p>
-<div class="line row">Package temperature <span class="blue">Available</span></div>
-<div class="line row">Coolant <span>Unavailable</span></div>
-</article></div>
+<article><small>HARDWARE INVENTORY</small>
+<!-- inventory:start -->
+<p>Hardware has not been scanned in this view. Run <code>python -m thermalwatch.dashboard</code> from the project folder to see your devices.</p>
+<!-- inventory:end -->
+<h2>Demo sensor coverage</h2>
+<p>Simulated readings include GPU core temperature, GPU board power and CPU package temperature. GPU hotspot and coolant readings are unavailable in the demo.</p>
+</article> </div>
 
 <article class="line">
 <div><small class="gold">INTERRUPTED · 024</small>
@@ -54,25 +52,30 @@
 
 <section hidden id="Profiles">
 <div class="line">
-<h1>Thermal profiles</h1><small>SESSION 024 · SAMPLE HARDWARE</small></div>
+<h1>Thermal profiles</h1><small>SESSION 024 · SIMULATED TEMPERATURES</small></div>
 
 <div class="filters" role="group" aria-label="Filter by component">
 <button id="choose2" data-profile="2">All components</button>
 <button id="choose0" data-profile="0">GPU only</button>
 <button id="choose1" data-profile="1">CPU only</button></div>
 
+<article><small>HARDWARE INVENTORY</small>
+<!-- inventory:start -->
+<p>Hardware has not been scanned in this view. Run <code>python -m thermalwatch.dashboard</code> from the project folder to see your devices.</p>
+<!-- inventory:end -->
+</article>
 <div class="cols" aria-live="polite">
 <article><small>FIRST 60 SECONDS · 60 SAMPLES PER SENSOR</small>
 <h2 id="distribution"></h2>
 <p>Reading count by temperature, rounded to the nearest degree.</p>
 <div id="hist"></div>
 </article>
-<article><small>SESSION 024 · FIRST-MINUTE MEDIANS</small>
+<article><small>DEMO · FIRST-MINUTE MEDIANS</small>
 <div id="readings"></div>
 <button data-jump="45">View reference →</button>
 </article></div>
 
-<p>GPU hotspot and coolant temperatures were unavailable for this session.</p>
+<p>This example has no hotspot or coolant data. Actual sensor availability has not been checked.</p>
 </section>
 
 <section hidden id="Anomalies">
@@ -174,7 +177,7 @@
 <button id="next">+1 s</button>
 <select id="rate" aria-label="Speed"><option value="1">1×</option><option selected value="4">4×</option><option value="10">10×</option></select></div>
 </section>
-<footer>ThermalWatch &nbsp; / &nbsp; Interactive prototype · Synthetic data only · No hardware access</footer>
+<footer>ThermalWatch &nbsp; / &nbsp; Interactive prototype · Simulated sensor data · No live temperature readings</footer>
 </main></body><!--MIT License
 
 Copyright (c) 2026 ThermalWatch contributors
