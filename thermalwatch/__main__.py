@@ -1,10 +1,11 @@
 """Run from the checkout with python -m thermalwatch."""
 import argparse
 import subprocess
+import sys
 from pathlib import Path
 
 from .demo import run
-from .inventory import discover
+from .inventory import describe, discover
 
 
 def main():
@@ -20,13 +21,15 @@ def main():
         if args.command == 'demo':
             run(args.out)
         else:
-            # Inventory reads device names only. A listed adapter may have no accessible temperature sensor.
-            devices = discover()
+            # A partial scan remains useful. Keep warnings separate from device output.
+            devices, warnings = discover()
+            for warning in warnings:
+                print(warning, file=sys.stderr)
+            if not devices:
+                parser.error('No hardware identified. Check the query messages above.')
             print('Windows inventory only. Temperature support has not been tested.')
             for device in devices:
-                print(f"{device['kind']}  {device['model']}")
-            if not devices:
-                print('Windows returned no devices.')
+                print(describe(device))
     # Point the user to a fresh destination instead of reusing a previous session folder.
     except FileExistsError:
         parser.error('Destination already exists. Choose a new folder with --out.')

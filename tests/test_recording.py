@@ -1,12 +1,10 @@
 import csv
-import json
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
-from thermalwatch import demo, inventory
+from thermalwatch import demo
 
 
 class RecordingTests(unittest.TestCase):
@@ -46,19 +44,3 @@ class RecordingTests(unittest.TestCase):
             self.assertTrue(all(r['value'] == '' for r in rows[-24:]))
             with self.assertRaises(FileExistsError):
                 demo.run(Path(folder))
-
-
-class InventoryTests(unittest.TestCase):
-    # Simulate Windows and replace the PowerShell call so this test runs on any build machine.
-    @patch.object(inventory.sys, 'platform', 'win32')
-    @patch.object(inventory.subprocess, 'run')
-    def test_multiple_devices(self, mock_run):
-        # Keep both graphics adapters in the result, as on a laptop with switchable graphics.
-        devices = [{'kind': 'Display adapter', 'model': name} for name in ['Integrated', 'Discrete']]
-        mock_run.return_value.stdout = json.dumps(devices)
-        self.assertEqual(inventory.discover(), devices)
-
-    @patch.object(inventory.sys, 'platform', 'linux')
-    def test_platform_message(self):
-        with self.assertRaisesRegex(OSError, 'Windows'):
-            inventory.discover()

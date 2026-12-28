@@ -16,7 +16,8 @@ In the sample session the GPU moves from a first-minute median of 58°C to 72°C
 | thermalwatch/demo.py | Builds the sample, commits batches, computes medians and exports CSV |
 | thermalwatch/schema.sql | Creates the three recording tables and checks data quality |
 | prototype/index.html | Six offline screens with the Slate layout, Graphite colors and Caliper mark |
-| tests/test_recording.py | Verifies storage, export, gap handling and simulated inventory responses |
+| tests/test_recording.py | Verifies storage, export and gap handling |
+| tests/test_inventory.py | Exercises inventory with simulated Windows responses |
 | .github/workflows/tests.yml | Runs tests on Windows and Linux and exercises inventory on Windows |
 | .gitignore | Excludes local recordings, build products and development settings |
 
