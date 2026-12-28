@@ -1,5 +1,7 @@
 # ThermalWatch
 
+[Development guide](docs/development-guide.md) · Follow a hardware scan, inspect a recording and run the tests.
+
 > [!WARNING]
 > **ThermalWatch is a work in progress.** The dashboard and demo currently use simulated temperature readings.
 >
@@ -66,6 +68,35 @@ Every run needs a new destination so earlier recordings stay intact. To save a s
 $desktop = [Environment]::GetFolderPath('Desktop')
 python -m thermalwatch demo --out (Join-Path $desktop 'ThermalWatch-Run-02')
 ```
+
+### Verified Windows inventory
+
+Running `python -m thermalwatch inventory` on a Windows laptop with Python 3.14.11 produced this output.
+
+```text
+Windows inventory only. Temperature support has not been tested.
+CPU [cpu-1 / CPU0]  Intel(R) Core(TM) i7-10870H CPU @ 2.20GHz
+  Manufacturer: GenuineIntel
+  Physical cores: 8
+  Logical processors: 16
+Display adapter [display-1 / VideoController1]  NVIDIA GeForce RTX 3070 Laptop GPU
+Display adapter [display-2 / VideoController2]  Intel(R) UHD Graphics
+```
+
+### Desktop inventory on Windows
+
+ThermalWatch v0.1.1 returned this inventory with Python 3.14.7.
+
+```text
+Windows inventory only. Temperature support has not been tested.
+CPU [cpu-1 / CPU0]  Intel(R) Core(TM) i9-14900K
+  Manufacturer: GenuineIntel
+  Physical cores: 24
+  Logical processors: 32
+Display adapter [display-1 / VideoController1]  NVIDIA GeForce RTX 4090
+```
+
+All 16 tests passed and the dashboard launcher saved a snapshot. Windows reported one display adapter. See the [hardware checks](ROADMAP.md#hardware-checks) for the laptop comparison.
 
 ## Progress
 
