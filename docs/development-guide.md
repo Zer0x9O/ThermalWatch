@@ -247,3 +247,57 @@ Later milestones cover manual recording, interruption recovery, workload profile
 | Baseline | A reference statistic from a defined interval. |
 | Transaction | A group of database changes that commit or roll back together. |
 | Regression | A change that breaks behavior that previously worked. |
+
+## NVIDIA sensor check on Windows
+
+On December 28, 2026, NVIDIA's command-line tool returned a live GPU temperature on a desktop GeForce RTX 4090 with KMD 621.47 and CUDA UMD 13.5. ThermalWatch v0.1.1 still uses simulated chart data. The RTX 3070 Laptop GPU has an inventory result only.
+
+### Reproduce the check
+
+Run these read-only commands in PowerShell. The first checks basic access. The second captures workload context. The third distinguishes current temperatures from limits.
+
+```powershell
+# Check whether the driver exposes a GPU temperature.
+nvidia-smi --query-gpu=name,temperature.gpu --format=csv
+
+# Capture temperature, power, utilization, memory and clocks together.
+nvidia-smi --query-gpu=name,temperature.gpu,power.draw,utilization.gpu,utilization.memory,memory.used,memory.total,clocks.gr,clocks.mem --format=csv
+
+# Inspect optional sensors and thermal limits.
+nvidia-smi -q -d TEMPERATURE
+```
+
+### Observations
+
+The first query returned 29.25°C. The extended query returned the following values.
+
+| Measurement | Result |
+| --- | --- |
+| GPU temperature | 29.22°C |
+| Reported power draw | 15.96 W |
+| GPU utilization | 2% |
+| Memory utilization | 2% |
+| Memory used / total | 982 / 24,564 MiB |
+| Graphics / memory clocks | 210 / 405 MHz |
+
+The detailed report at 17:00:56 showed 29.31°C. These are separate samples at light load. Their timestamps and coverage are insufficient to explain a freeze.
+
+| Detailed field | Value | Interpretation |
+| --- | --- | --- |
+| GPU Current Temp | 29.31°C | Current GPU temperature |
+| GPU Current Max Temp | N/A | Hottest-point value unavailable in this report |
+| Memory Current Temp | N/A | Memory temperature unavailable in this report |
+| GPU Current T.Limit Temp | 55°C | Remaining margin to the maximum operating temperature |
+| GPU Max Operating T.Limit | 0°C | Reference point on the margin scale |
+| GPU Slowdown T.Limit | −2°C | Relative slowdown threshold |
+| GPU Shutdown T.Limit | −7°C | Relative shutdown threshold |
+| GPU Target Temperature | 84°C | Target under load, separate from the shutdown specification |
+| Memory Max Operating T.Limit | N/A | Memory limit unavailable in this report |
+
+A shrinking margin means less thermal headroom. A negative threshold is meaningful on that scale. Preserve unavailable fields as missing and avoid inferring a cause from `N/A` alone.
+
+### Next check
+
+Read the same GPU through the proposed Python provider and compare it with a fresh command-line query under similar load. Record the device, sensor, source, unit, sample time and status. Allow for different sampling times and precision. Both paths use NVIDIA's driver, so agreement checks the integration without independently calibrating the sensor.
+
+References: [NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/) and [NVML API reference](https://docs.nvidia.com/deploy/nvml-api/latest/nvml-api-reference.html).

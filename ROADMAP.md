@@ -90,6 +90,10 @@ All 16 automated tests passed locally. The next step is to read one real tempera
 
 ### v0.2.0 — Live sensor collection
 
+- [x] Confirm RTX 4090 temperature access with [NVIDIA's command-line tool](docs/development-guide.md#nvidia-sensor-check-on-windows) on Windows.
+- [ ] Verify a direct NVML temperature read in Python against a fresh desktop query.
+- [ ] Repeat the sensor check on the RTX 3070 Laptop GPU.
+
 - [ ] Read a real temperature and show the component, sensor, value, unit and provider.
 - [ ] Distinguish an unsupported sensor from denied access, a timeout or a stale reading.
 - [ ] Compare readings on physical hardware and document which devices were tested.

@@ -39,3 +39,7 @@ The [test workflow](workflows/tests.yml) runs on Windows and Ubuntu. It does not
 Describe the problem, summarize the change and list the checks you ran. Identify any physical hardware you tested and any results that came from simulated data. Update the documentation if a command or user-facing behavior changed.
 
 Contributions are made under the [MIT license](../LICENSE).
+
+## Reporting a sensor check
+
+Use the [NVIDIA check](../docs/development-guide.md#nvidia-sensor-check-on-windows) as an example. Include the GPU model, driver version, workload, command and relevant readings. Preserve `N/A` and distinguish vendor-tool results from ThermalWatch output. Remove usernames, local paths, UUIDs and serial numbers before sharing. Update the guide and roadmap when a new check changes the evidence.

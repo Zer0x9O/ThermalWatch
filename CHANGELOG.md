@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Documented the Windows RTX 4090 sensor check and proposed NVML integration. Live readings remain outside the application.
+
 ## v0.1.1 — Dashboard Hardware Identification
 
 - Removed fixed CPU and GPU model names from Monitor and Profiles.

@@ -72,3 +72,23 @@ Start with periodic requests for committed batches. Reconnecting clients resume 
 ## First Windows check
 
 Run inventory in a normal PowerShell window. Compare the names and count with the CPU and display adapters in Device Manager. Record duplicate or virtual adapters separately. If a model is missing, preserve the error and OS version. The first provider test should show at least one labeled reading or an explicit reason that the sensor cannot be read.
+
+## Proposed v0.2.0 sensor path
+
+Use NVIDIA Management Library (NVML) directly for the first on-demand temperature reading. Keep the NVIDIA dependency optional so inventory and the demo work without an NVIDIA driver. Use [the command-line check](development-guide.md#nvidia-sensor-check-on-windows) for comparison during development.
+
+```mermaid
+flowchart TD
+    A["Request one sample"] --> B{"Provider available?"}
+    B -->|No| C["Report the reason"]
+    B -->|Yes| D["Identify each GPU through NVML"]
+    D --> E{"Temperature available?"}
+    E -->|Yes| F["Return value, unit, source and time"]
+    E -->|No| G["Return missing value and reason"]
+    F --> H["Show results per device"]
+    G --> H
+```
+
+Match devices by a verified identifier when correlating inventory and provider results. Enumeration order can differ. If matching is uncertain, retain the provider's identity and flag the uncertainty. Keep identifiers local. Release provider resources even on errors.
+
+A failure on one GPU should leave other results available. Keep missing values distinct from zero. Never substitute a demo sample in a live result. Keep this first check read-only and independent of recording.

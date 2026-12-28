@@ -56,3 +56,18 @@ For 60 readings the two middle positions are 29 and 30 when counting from zero. 
 ## Compare workloads using Manhattan distance
 
 Compare two windows using power and utilization. Scale differences by 20 W and 5 percentage points for this exercise. Moving from 350 W and 95% to 360 W and 90% gives a Manhattan distance of 10/20 + 5/5 = 1.5. Keep temperature out of that match because it is the outcome you want to investigate. These example scales need validation before real use.
+
+## Exercise — distinguish temperature from headroom
+
+In the [desktop report](development-guide.md#nvidia-sensor-check-on-windows), the GPU temperature was 29.31°C and its thermal margin was 55°C. A higher temperature and a lower margin can both indicate warming. Give them separate series and exclude unavailable fields from numerical summaries.
+
+```python
+# A missing optional reading must not contribute a false zero.
+def available(values):
+    return [value for value in values if value is not None]
+
+# The margin can reach zero or become negative. Both values carry information.
+assert available([55, 0, -2, None]) == [55, 0, -2]
+```
+
+The three command-line queries are individual observations. A workload baseline needs a defined sampling interval and comparable operating conditions.

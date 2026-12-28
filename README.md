@@ -298,3 +298,7 @@ To work on hardware discovery, start with the [hardware checks](ROADMAP.md#hardw
 ## Design credits
 
 AI was used to generate the dashboard styles, color palettes, and flowcharts in this README.
+
+## NVIDIA temperature check
+
+A [Windows desktop check](docs/development-guide.md#nvidia-sensor-check-on-windows) confirmed that `nvidia-smi` can read the RTX 4090 GPU temperature. The v0.1.1 dashboard still shows simulated readings. Direct Python sensor access is planned for v0.2.0.
