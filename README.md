@@ -15,7 +15,19 @@ ThermalWatch is a project for investigating what happened to a computer’s temp
 
 Open PowerShell in the folder containing this README. Use Python 3.14 for development. The Python code uses the standard library, so there are no packages to install.
 
-### Explore a recording
+### Show your hardware on Windows
+
+```powershell
+python -m thermalwatch.dashboard
+```
+
+The launcher opens `output/dashboard.html`. Monitor and Profiles list the devices Windows detected when you ran the command. Run it again to refresh the list. Keep the snapshot local because it contains your hardware details.
+
+In Profiles, **GPU only** keeps all display adapters, including integrated graphics. **CPU only** shows processors. **All components** restores the full inventory. Monitor always shows the full list.
+
+**The charts use a simulated session.** Even if Windows finds two GPUs, the example still has one GPU temperature series. It belongs to neither adapter.
+
+### Explore a recording without scanning hardware
 
 ```powershell
 Start-Process .\prototype\index.html
@@ -37,7 +49,7 @@ python -m unittest discover -s tests -v
 | --- | --- |
 | `inventory` | Windows PowerShell lists CPU details and display adapters with separate local labels. It does not read temperatures. |
 | `demo` | Python writes a two-minute sample session and prints the first-minute medians for GPU temperature, CPU temperature and GPU power. |
-| `unittest` | Twelve tests check the sample data, export behavior and inventory handling. |
+| `unittest` | Sixteen tests check the dashboard, inventory, sample data and exports. |
 
 The demo runs on its own. It does not require the inventory command or an open browser. The browser has its own copy of the example and does not load the SQLite file.
 
@@ -64,6 +76,8 @@ python -m thermalwatch demo --out (Join-Path $desktop 'ThermalWatch-Run-02')
 
 See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and future platforms.
 
+**Dashboard update (v0.1.1)** — Monitor and Profiles now show detected devices separately from the simulated readings.
+
 ## File guide
 
 ### Application and tests
@@ -72,6 +86,7 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | --- | --- |
 | [thermalwatch/__init__.py](thermalwatch/__init__.py) | Marks the directory as a Python package. Importing it opens no files and starts no recording. |
 | [thermalwatch/__main__.py](thermalwatch/__main__.py) | Reads command-line arguments, chooses the inventory or demo path and reports common errors. |
+| [thermalwatch/dashboard.py](thermalwatch/dashboard.py) | Scans Windows devices, builds a local HTML snapshot and opens the browser. |
 | [thermalwatch/inventory.py](thermalwatch/inventory.py) | Asks Windows for processor and display adapter names and converts the results to Python records. |
 | [thermalwatch/demo.py](thermalwatch/demo.py) | Creates sample values, saves them in batches, exports the CSV and calculates the medians. |
 | [thermalwatch/schema.sql](thermalwatch/schema.sql) | Defines the database tables, their relationships and the rules for valid and missing readings. |
@@ -79,6 +94,7 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [prototype/styles.css](prototype/styles.css) | Sets the dashboard colors, spacing, chart layout and narrow-screen rules. |
 | [prototype/script.js](prototype/script.js) | Handles simulated recordings, profile filters, replay, navigation and downloads. |
 | [tests/test_recording.py](tests/test_recording.py) | Checks the interruption, reference readings, database constraints and CSV output. |
+| [tests/test_dashboard.py](tests/test_dashboard.py) | Checks both inventory panels, asset paths, partial results and replacement of stale data. |
 | [tests/test_inventory.py](tests/test_inventory.py) | Checks CPU details, duplicate adapters, missing fields, query failures and platform handling. |
 
 ### Documentation and repository files
@@ -86,6 +102,7 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | File | Responsibility |
 | --- | --- |
 | [README.md](README.md) | Explains how to run the project, follow the code and check development progress. |
+| [CHANGELOG.md](CHANGELOG.md) | Summarizes changes by version. |
 | [ROADMAP.md](ROADMAP.md) | Tracks hardware checks, release milestones and future platform support. |
 | [docs/architecture.md](docs/architecture.md) | Describes recording and recovery decisions, the proposed local API and the order of future releases. |
 | [docs/algorithms.md](docs/algorithms.md) | Shows how to query the gap, implement a median by hand and compare it with the standard library. |
@@ -95,6 +112,23 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [LICENSE](LICENSE) | Contains the MIT license and the copyright notice to retain when sharing the code. |
 
 ## Code walkthrough
+
+### How the dashboard gets device names
+
+`python -m thermalwatch.dashboard` runs a separate module. Its `main()` calls `discover()`, then `build()` reads the template. `render_inventory()` escapes device names and warnings so the browser treats them as text. The launcher inserts the result into both panels and adjusts the paths to the stylesheet and script.
+
+```mermaid
+flowchart TD
+    A["Launch dashboard"] --> B["Query processors and display adapters"]
+    B --> C{"Any query warnings?"}
+    C -->|Yes| D["Keep available devices and warnings"]
+    C -->|No| E["List detected devices"]
+    D --> F["Write local snapshot"]
+    E --> F
+    F --> G["Open Monitor and Profiles"]
+    H["Simulated session"] --> I["Draw sample charts"]
+    I --> G
+```
 
 ### 1. Follow a command
 

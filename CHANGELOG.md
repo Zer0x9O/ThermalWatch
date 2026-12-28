@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 — Dashboard Hardware Identification
+
+- Removed fixed CPU and GPU model names from Monitor and Profiles.
+- Added `python -m thermalwatch.dashboard` to scan Windows hardware and open a local snapshot.
+- Updated the Profiles filters to keep every adapter visible in the GPU view.
+- Labeled temperature and power readings as simulated. Opening the prototype directly skips hardware detection.
+- Added four tests for dashboard generation, including partial inventory and stale device removal.
+
 ## v0.1.0 — Windows Hardware Discovery
 
 ### Hardware inventory

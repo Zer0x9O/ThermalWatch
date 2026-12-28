@@ -12,6 +12,8 @@ In the sample session the GPU moves from a first-minute median of 58°C to 72°C
 | --- | --- |
 | thermalwatch/__init__.py | Declares the package without starting sensors or opening files |
 | thermalwatch/__main__.py | Parses commands, selects the operation and reports user errors |
+| thermalwatch/dashboard.py | Builds a local inventory snapshot from the offline template |
+| tests/test_dashboard.py | Checks snapshot contents, asset paths, warnings and empty scans |
 | thermalwatch/inventory.py | Calls Windows CIM through PowerShell and returns component names |
 | thermalwatch/demo.py | Builds the sample, commits batches, computes medians and exports CSV |
 | thermalwatch/schema.sql | Creates the three recording tables and checks data quality |
@@ -20,6 +22,8 @@ In the sample session the GPU moves from a first-minute median of 58°C to 72°C
 | tests/test_inventory.py | Exercises inventory with simulated Windows responses |
 | .github/workflows/tests.yml | Runs tests on Windows and Linux and exercises inventory on Windows |
 | .gitignore | Excludes local recordings, build products and development settings |
+
+The dashboard launcher writes device names and warnings to `output/dashboard.html`. The snapshot uses the CSS and JavaScript in `prototype/`, so keep those directories together. Refreshing the browser reloads the saved snapshot. Running the launcher again queries Windows. The launcher starts no server and records no temperatures.
 
 The browser and Python demo use the same scenario independently. The browser rounds its values for display. The database retains full precision.
 

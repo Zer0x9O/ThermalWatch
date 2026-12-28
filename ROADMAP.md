@@ -1,6 +1,6 @@
 # ThermalWatch roadmap
 
-**Current milestone — v0.1.0, Windows hardware discovery**
+**Next milestone — v0.2.0, live sensor collection**
 
 We want to answer one question after a freeze. Did the sensors record unusual heat before the computer stopped responding? The first release needs to identify the hardware reliably before we can interpret its readings.
 
@@ -58,6 +58,14 @@ The implementation checks below use simulated Windows responses. Both hardware c
 Tested on Windows using Python 3.14.11.
 
 For each check, record the Windows version, Python version, expected devices and any missing or unexpected entries. Keep machine names, serial numbers and personal paths out of shared results. Follow the [reporting guide](.github/CONTRIBUTING.md#report-a-problem) for reproducible issues.
+
+## v0.1.1 — Dashboard hardware identification
+
+- [x] Show the Windows inventory in Monitor and Profiles.
+- [x] Keep the demo charts separate from detected device names.
+- [x] Verify that Profiles lists one CPU and both graphics adapters on the Windows laptop.
+
+All 16 automated tests passed locally. The next step is to read one real temperature and report its component, sensor, unit and source.
 
 ## Planned releases
 
