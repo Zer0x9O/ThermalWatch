@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThermalWatch · Live GPU</title>
+<link rel="stylesheet" href="live.css">
+<script defer src="live.js"></script>
+<header><b>ThermalWatch</b><span id="state" role="status">Connecting…</span></header>
+<main>
+<small>HARDWARE MONITOR &nbsp; / &nbsp; NVIDIA NVML</small>
+<h1>GPU telemetry</h1>
+<p id="stamp">Waiting for a hardware sample.</p>
+<!-- Live data is deliberately isolated from the offline simulation. -->
+<div id="devices"></div>
+<footer>Read only · No recording · Press Ctrl+C in the terminal to stop sampling.</footer>
+</main>
+</html>

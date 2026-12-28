@@ -92,3 +92,25 @@ flowchart TD
 Match devices by a verified identifier when correlating inventory and provider results. Enumeration order can differ. If matching is uncertain, retain the provider's identity and flag the uncertainty. Keep identifiers local. Release provider resources even on errors.
 
 A failure on one GPU should leave other results available. Keep missing values distinct from zero. Never substitute a demo sample in a live result. Keep this first check read-only and independent of recording.
+
+## First live implementation
+
+```mermaid
+flowchart TD
+    A["Read JSON and CLI overrides"] --> B["Initialize NVML"]
+    B --> C["Enumerate NVIDIA devices"]
+    C --> D{"Counter readable?"}
+    D -->|Yes| E["Value and unit"]
+    D -->|No| F["Missing value and reason"]
+    E --> G["Timestamped snapshot"]
+    F --> G
+    G --> H["Terminal"]
+    G --> I["Optional loopback page"]
+    G --> J{"Continue?"}
+    J -->|Yes| C
+    J -->|No| K["Release NVML"]
+```
+
+The terminal owns the polling loop. Live mode has a read-only server on an ephemeral IPv4 loopback port with a random session URL, restricted assets and host and origin checks. Keep the URL private. The browser reads the latest snapshot and clears stale data. Closing a tab leaves sampling running until Ctrl+C. This is a foreground development monitor. A background service and durable sessions remain future work.
+
+GPU ordinals only label the current scan. The provider never pairs an NVML index with the Windows adapter order. Calls run synchronously, so a stalled driver may delay the next sample. A failed initialization stops live mode. A failed individual measurement leaves other counters available.

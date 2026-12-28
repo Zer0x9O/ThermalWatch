@@ -301,3 +301,60 @@ A shrinking margin means less thermal headroom. A negative threshold is meaningf
 Read the same GPU through the proposed Python provider and compare it with a fresh command-line query under similar load. Record the device, sensor, source, unit, sample time and status. Allow for different sampling times and precision. Both paths use NVIDIA's driver, so agreement checks the integration without independently calibrating the sensor.
 
 References: [NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/) and [NVML API reference](https://docs.nvidia.com/deploy/nvml-api/latest/nvml-api-reference.html).
+
+## Desktop NVML verification
+
+On December 28, 2026, the Windows desktop ran Python 3.14.7 with nvidia-ml-py 13.620.70. All 23 automated tests passed. A separate physical check produced one terminal sample and ten samples in dashboard mode at two-second intervals from 22:31:52 to 22:32:10 UTC.
+
+| RTX 4090 observation | Result across all 11 samples |
+| --- | --- |
+| GPU temperature and thermal margin | 29°C and 55°C |
+| Hardware and software thermal slowdown | Both inactive |
+| GPU utilization | 0–10% |
+| Power draw and enforced limit | 8.234–11.907 W drawn, 500 W limit |
+| Performance state | P8 |
+| Current PCIe link and replay counter | Gen 1 ×8, zero replays reported |
+| Hottest point and memory temperature | Both returned Not Supported |
+
+Each sample returned 21 of 23 requested fields. The earlier driver query showed approximately 29.3°C and a 55°C margin at a different time. These short, low-load observations cannot establish what happened during a freeze. The terminal confirms collection in dashboard mode. The live dashboard passed a visual check on the desktop. Confirm separately that stopping the collector clears stale readings.
+
+### PCIe link comparison
+
+A follow-up driver query reported a current link of Gen 1 ×8 and a maximum of Gen 3 ×16 for this configuration. The current link matched the earlier ThermalWatch samples. The maximum came from the driver query alone.
+
+```powershell
+# Compare current and maximum values alongside GPU utilization every two seconds.
+nvidia-smi --query-gpu=timestamp,utilization.gpu,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max --format=csv -l 2
+```
+
+Observe the link during normal GPU activity and press Ctrl+C to finish. [NVIDIA's documentation](https://docs.nvidia.com/deploy/nvidia-smi/) explains that current link speed and width can drop at idle. This snapshot does not identify the cause of a freeze. Link generation and lane count are separate measurements.
+
+## Live monitor walkthrough
+
+1. [live.json](../live.json) defines the default two-second interval. [live.py](../thermalwatch/live.py) reads JSON using Python's standard library. The optional `--interval` overrides it for one command. The allowed interval is 0.5–60 seconds.
+2. [requirements-nvidia.txt](../requirements-nvidia.txt) pins the optional package. Python imports it as `pynvml` only when running live mode. [The sensor package](../thermalwatch/sensors/__init__.py) starts no hardware operations on import.
+3. [models.py](../thermalwatch/sensors/models.py) defines a provider protocol and three records. A provider returns a snapshot, a snapshot groups devices, and a device contains readings. A future CPU reader can implement the same method.
+4. [nvidia.py](../thermalwatch/sensors/nvidia.py) receives a library object. Tests can supply a fake object in its place. Each counter has its own error boundary. The cache lasts one device sample, so paired values from the same call stay together.
+5. The terminal formats the snapshot. The optional browser uses [HTML](../prototype/live/index.html) for structure, [CSS](../prototype/live/live.css) for layout and [JavaScript](../prototype/live/live.js) to fetch and render the same data. A second tab never starts another driver poll.
+6. [test_live.py](../tests/test_live.py) exercises unavailable counters, duplicate model names, partial failure, empty scans, settings, shutdown and the read-only endpoint. Run `python -m unittest discover -s tests -v`. The [native exercise](native-integration.md) explains what the binding handles for us.
+
+### Check the live monitor
+
+Start with a single reading. Compare the device and temperature with a fresh `nvidia-smi --query-gpu=name,temperature.gpu --format=csv` query. Whole-degree precision and sampling times can differ. Confirm that unavailable counters carry a reason. Start the dashboard and compare timestamps with the terminal. Stop the terminal with Ctrl+C and verify that the browser clears readings. Do not share the session URL. No recording is created.
+## Gaming baseline investigation
+
+A gaming session was recorded on a Windows desktop equipped with an
+NVIDIA GeForce RTX 4090. The recording provides a reference for
+comparing future thermal measurements and investigating system
+behavior under load.
+
+The investigation covers:
+
+- GPU temperature and power consumption.
+- GPU utilization and clock frequencies.
+- PCIe generation and negotiated lane width.
+- Motherboard PCIe lane sharing.
+- Recording quality and measurement limitations.
+
+See the [gaming baseline investigation](gaming-baseline.md)
+for the complete results.

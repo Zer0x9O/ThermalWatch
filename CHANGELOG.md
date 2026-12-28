@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Documented the Windows RTX 4090 sensor check and proposed NVML integration. Live readings remain outside the application.
+- Added optional NVIDIA live readings in the terminal and a local browser monitor. Verified terminal readings and the live dashboard on a Windows RTX 4090. Laptop sensor verification remains open.
+
+- Documented the Windows RTX 4090 sensor check and proposed NVML integration.
 
 ## v0.1.1 — Dashboard Hardware Identification
 

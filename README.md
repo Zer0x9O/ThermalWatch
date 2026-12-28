@@ -51,7 +51,7 @@ python -m unittest discover -s tests -v
 | --- | --- |
 | `inventory` | Windows PowerShell lists CPU details and display adapters with separate local labels. It does not read temperatures. |
 | `demo` | Python writes a two-minute sample session and prints the first-minute medians for GPU temperature, CPU temperature and GPU power. |
-| `unittest` | Sixteen tests check the dashboard, inventory, sample data and exports. |
+| `unittest` | Twenty-three tests cover live monitoring, the dashboard, inventory, sample data and exports. |
 
 The demo runs on its own. It does not require the inventory command or an open browser. The browser has its own copy of the example and does not load the SQLite file.
 
@@ -141,7 +141,7 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [.gitignore](.gitignore) | Keeps local recordings, database files, virtual environments, editor settings and build output out of new commits. |
 | [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) | Explains how to report sensor issues, protect personal details and test changes. |
 | [LICENSE](LICENSE) | Contains the MIT license and the copyright notice to retain when sharing the code. |
-
+| [docs/gaming-baseline.md](docs/gaming-baseline.md) | Documents a physical gaming session, GPU temperatures, power consumption, PCIe behavior and hardware configuration. |
 ## Code walkthrough
 
 ### How the dashboard gets device names
@@ -301,4 +301,23 @@ AI was used to generate the dashboard styles, color palettes, and flowcharts in 
 
 ## NVIDIA temperature check
 
-A [Windows desktop check](docs/development-guide.md#nvidia-sensor-check-on-windows) confirmed that `nvidia-smi` can read the RTX 4090 GPU temperature. The v0.1.1 dashboard still shows simulated readings. Direct Python sensor access is planned for v0.2.0.
+A [Windows desktop check](docs/development-guide.md#nvidia-sensor-check-on-windows) confirmed that `nvidia-smi` can read the RTX 4090 GPU temperature. The v0.1.1 dashboard still shows simulated readings. Use the separate NVIDIA live monitor for direct Python access.
+
+## NVIDIA live monitor (v0.2.0 in development)
+
+[Desktop verification](docs/development-guide.md#desktop-nvml-verification) confirmed one-shot and continuous NVIDIA readings and a visual check of the live dashboard on a Windows RTX 4090. The hottest point and memory temperature were unavailable on this setup.
+
+Run these commands in the project virtual environment with an NVIDIA driver installed.
+
+```powershell
+# Install optional bindings and request a single sample.
+python -m pip install -r requirements-nvidia.txt
+python -m thermalwatch.live
+
+# Stream to the terminal and the local browser together. Ctrl+C stops both.
+python -m thermalwatch.live --dashboard --interval 2
+```
+
+Use `--watch` for continuous terminal output alone. The new live page is separate from the six-screen demo. The original inventory, dashboard snapshot and recording demo still work without NVIDIA bindings. Live mode holds only the latest sample in memory and starts no recording.
+
+See [the walkthrough](docs/development-guide.md#live-monitor-walkthrough) and [native call exercise](docs/native-integration.md).

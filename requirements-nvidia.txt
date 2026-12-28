@@ -1,0 +1,2 @@
+# Optional NVIDIA bindings. The demo and Windows inventory work without them.
+nvidia-ml-py==13.620.70

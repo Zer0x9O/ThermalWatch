@@ -43,3 +43,7 @@ Contributions are made under the [MIT license](../LICENSE).
 ## Reporting a sensor check
 
 Use the [NVIDIA check](../docs/development-guide.md#nvidia-sensor-check-on-windows) as an example. Include the GPU model, driver version, workload, command and relevant readings. Preserve `N/A` and distinguish vendor-tool results from ThermalWatch output. Remove usernames, local paths, UUIDs and serial numbers before sharing. Update the guide and roadmap when a new check changes the evidence.
+
+## Testing a live provider
+
+Run the full test suite with the optional dependency absent as well as installed. Keep hardware out of automated test requirements. Report provider, driver, device model, workload, interval, observed units and missing counters for physical checks. Remove local URLs and identifiers. Update the README, roadmap, development guide, relevant design and algorithm notes, test coverage and unreleased changelog with each increment.

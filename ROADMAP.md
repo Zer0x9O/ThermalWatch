@@ -90,11 +90,12 @@ All 16 automated tests passed locally. The next step is to read one real tempera
 
 ### v0.2.0 — Live sensor collection
 
+- [x] Establish a [gaming baseline](docs/gaming-baseline.md) with NVIDIA-SMI on the Windows desktop.
 - [x] Confirm RTX 4090 temperature access with [NVIDIA's command-line tool](docs/development-guide.md#nvidia-sensor-check-on-windows) on Windows.
 - [ ] Verify a direct NVML temperature read in Python against a fresh desktop query.
 - [ ] Repeat the sensor check on the RTX 3070 Laptop GPU.
 
-- [ ] Read a real temperature and show the component, sensor, value, unit and provider.
+- [x] Read a real temperature and show the component, sensor, value, unit and provider.
 - [ ] Distinguish an unsupported sensor from denied access, a timeout or a stale reading.
 - [ ] Compare readings on physical hardware and document which devices were tested.
 
@@ -155,3 +156,15 @@ Windows comes first. The order below reflects development priorities. Each port 
 4. **iPhone** — test thermal state reporting and session behavior on a device.
 
 If a platform reports only a thermal state, show that state directly. Never convert it into a guessed temperature.
+
+## v0.2.0 implementation phases
+
+- [x] Phase A implementation — optional NVIDIA reader, single and continuous sampling, JSON settings, terminal and browser views.
+- [x] Phase A desktop — read the GPU temperature through NVML once and continuously. Confirm that unavailable sensors preserve other results.
+- [x] Phase A desktop — visually verify the live dashboard and compare the observed PCIe link with the driver report.
+- [ ] Phase A desktop — compare a fresh temperature query with both views and confirm that stopping the collector clears stale values.
+- [ ] Phase A laptop — repeat the hardware checks on the RTX 3070 Laptop GPU.
+- [ ] Phase B — add a CPU provider, distinguish package and core sensors and validate units in both views.
+- [ ] Phase C — evaluate additional providers, device matching and mixed hardware. Document support per platform.
+
+Keep anomaly detection focused on thermal behavior. Power, utilization, clocks and PCIe counters provide context. After thermal recording and replay are reliable, evaluate broader hardware diagnostics as a separate project milestone, including driver events, power and PCIe history. Require evidence before attributing failures.

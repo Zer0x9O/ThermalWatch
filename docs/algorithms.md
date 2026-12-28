@@ -71,3 +71,9 @@ assert available([55, 0, -2, None]) == [55, 0, -2]
 ```
 
 The three command-line queries are individual observations. A workload baseline needs a defined sampling interval and comparable operating conditions.
+
+## Sampling live counters
+
+Use a monotonic clock to schedule polls and UTC to display when collection started. Subtract time spent collecting from the requested interval. If a poll overruns, wait a new interval to avoid a burst. Counters in a snapshot are sequential observations. They can have different driver averaging windows.
+
+Power in milliwatts divided by 1,000 gives watts. Bytes divided by 1,048,576 give MiB. Preserve the sign of thermal margin. Keep memory utilization distinct from allocated VRAM. An active slowdown flag describes a driver condition. A single PCIe replay counter has no time baseline and cannot establish a thermal anomaly.
