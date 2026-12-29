@@ -77,3 +77,16 @@ The three command-line queries are individual observations. A workload baseline 
 Use a monotonic clock to schedule polls and UTC to display when collection started. Subtract time spent collecting from the requested interval. If a poll overruns, wait a new interval to avoid a burst. Counters in a snapshot are sequential observations. They can have different driver averaging windows.
 
 Power in milliwatts divided by 1,000 gives watts. Bytes divided by 1,048,576 give MiB. Preserve the sign of thermal margin. Keep memory utilization distinct from allocated VRAM. An active slowdown flag describes a driver condition. A single PCIe replay counter has no time baseline and cannot establish a thermal anomaly.
+
+## Memory activity and capacity
+
+The NVIDIA provider reads two independent counters. [NVIDIA defines memory utilization](https://docs.nvidia.com/deploy/nvidia-smi/#utilization) as the share of a sample interval with device-memory reads or writes. Capacity usage compares allocated bytes to total bytes.
+
+```python
+# Laptop example. Keep this percentage separate from driver-reported activity.
+used_mib, total_mib = 321.5, 8192
+allocated_percent = 100 * used_mib / total_mib
+print(f"{allocated_percent:.2f}%")  # 3.92%
+```
+
+The [laptop run](development-guide.md#laptop-nvml-verification) showed 100% activity and 3.92% capacity usage. Avoid inferring memory exhaustion or peak bandwidth from the activity counter.

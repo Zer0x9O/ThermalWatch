@@ -47,3 +47,7 @@ Use the [NVIDIA check](../docs/development-guide.md#nvidia-sensor-check-on-windo
 ## Testing a live provider
 
 Run the full test suite with the optional dependency absent as well as installed. Keep hardware out of automated test requirements. Report provider, driver, device model, workload, interval, observed units and missing counters for physical checks. Remove local URLs and identifiers. Update the README, roadmap, development guide, relevant design and algorithm notes, test coverage and unreleased changelog with each increment.
+
+## Verifying a laptop provider
+
+Compare inventory with the provider's supported devices. Report unsupported measurements separately from zeros. Distinguish terminal sampling from visual browser verification. Check both the rendered readings and the disconnected state after Ctrl+C. See the [laptop example](../docs/development-guide.md#laptop-nvml-verification).

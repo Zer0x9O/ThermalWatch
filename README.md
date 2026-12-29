@@ -305,6 +305,8 @@ A [Windows desktop check](docs/development-guide.md#nvidia-sensor-check-on-windo
 
 ## NVIDIA live monitor (v0.2.0 in development)
 
+The [RTX 3070 Laptop GPU check](docs/development-guide.md#laptop-nvml-verification) returned 19 of 23 fields. Thermal margin, hottest point, memory temperature and fan speed were unavailable. The laptop dashboard displayed live readings and cleared them after Ctrl+C.
+
 [Desktop verification](docs/development-guide.md#desktop-nvml-verification) confirmed one-shot and continuous NVIDIA readings and a visual check of the live dashboard on a Windows RTX 4090. The hottest point and memory temperature were unavailable on this setup.
 
 Run these commands in the project virtual environment with an NVIDIA driver installed.

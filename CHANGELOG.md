@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Added optional NVIDIA live readings in the terminal and a local browser monitor. Verified terminal readings and the live dashboard on a Windows RTX 4090. Laptop sensor verification remains open.
+- Verified one-shot and continuous NVML sampling on the RTX 3070 Laptop GPU. Four unsupported counters left the other 19 readings available. The laptop dashboard displayed live readings and cleared them after Ctrl+C.
+
+- Added optional NVIDIA live readings in the terminal and a local browser monitor. Verified terminal readings and the live dashboard on a Windows RTX 4090.
 
 - Documented the Windows RTX 4090 sensor check and proposed NVML integration.
 

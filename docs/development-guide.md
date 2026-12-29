@@ -250,7 +250,7 @@ Later milestones cover manual recording, interruption recovery, workload profile
 
 ## NVIDIA sensor check on Windows
 
-On December 28, 2026, NVIDIA's command-line tool returned a live GPU temperature on a desktop GeForce RTX 4090 with KMD 621.47 and CUDA UMD 13.5. ThermalWatch v0.1.1 still uses simulated chart data. The RTX 3070 Laptop GPU has an inventory result only.
+On December 28, 2026, NVIDIA's command-line tool returned a live GPU temperature on a desktop GeForce RTX 4090 with KMD 621.47 and CUDA UMD 13.5. ThermalWatch v0.1.1 still uses simulated chart data. The later [laptop check](#laptop-nvml-verification) covers direct NVML sampling.
 
 ### Reproduce the check
 
@@ -358,3 +358,28 @@ The investigation covers:
 
 See the [gaming baseline investigation](gaming-baseline.md)
 for the complete results.
+
+## Laptop NVML verification
+
+On December 29, 2026, ThermalWatch at `e3c6208` ran on Windows with Python 3.14.11, nvidia-ml-py 13.620.70 and NVIDIA driver 621.47. All 23 automated tests passed. Windows inventory listed the Intel Core i7-10870H, Intel UHD Graphics and RTX 3070 Laptop GPU. The NVIDIA provider enumerated the NVIDIA adapter.
+
+The terminal captured a single sample at 16:47:07 UTC and five dashboard-mode samples from 16:47:17 through 16:47:25 UTC, two seconds apart. Each sample included 19 values and four explicit unsupported results.
+
+| Observed field | RTX 3070 Laptop GPU | RTX 4090 desktop |
+| --- | --- | --- |
+| Values returned per sample | 19 of 23 | 21 of 23 |
+| GPU temperature | 55–56°C | 29°C |
+| Thermal margin | Unsupported | 55°C |
+| Hottest point and memory temperature | Both unsupported | Both unsupported |
+| Fan speed | Unsupported | 0% reported |
+| Hardware and software thermal slowdown | Inactive | Inactive |
+| Power draw | 17.290–18.388 W | 8.234–11.907 W |
+| Enforced limit during sampling | 35 W | 500 W |
+| GPU utilization | 0–6% | 0–10% |
+| Total VRAM | 8,192 MiB | 24,564 MiB |
+
+These short observations used different machines and workloads. They establish field availability. The power limits describe the sampled state. The observations do not establish a cooling problem or a sustained power ceiling.
+
+NVIDIA-SMI reported 54.25°C and 54.34°C in separate queries before ThermalWatch returned 55°C. The tools sampled at different times and display different precision. Both reported 100% memory activity. ThermalWatch reported 321.5 MiB allocated out of 8,192 MiB. See [memory activity and capacity](algorithms.md#memory-activity-and-capacity).
+
+The laptop browser displayed the RTX 3070 Laptop GPU and live measurements. After Ctrl+C stopped the collector, the page cleared the measurements and displayed `NO LIVE DATA`. Both behaviors were verified manually on December 29, 2026.

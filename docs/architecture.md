@@ -114,3 +114,7 @@ flowchart TD
 The terminal owns the polling loop. Live mode has a read-only server on an ephemeral IPv4 loopback port with a random session URL, restricted assets and host and origin checks. Keep the URL private. The browser reads the latest snapshot and clears stale data. Closing a tab leaves sampling running until Ctrl+C. This is a foreground development monitor. A background service and durable sessions remain future work.
 
 GPU ordinals only label the current scan. The provider never pairs an NVML index with the Windows adapter order. Calls run synchronously, so a stalled driver may delay the next sample. A failed initialization stops live mode. A failed individual measurement leaves other counters available.
+
+## Per-device sensor availability
+
+The [laptop check](development-guide.md#laptop-nvml-verification) returned a valid GPU temperature without a thermal margin or fan speed. Keep each unsupported field unavailable. A numeric fan speed of zero on another device is a distinct result. Never substitute a target temperature for a missing thermal margin.
