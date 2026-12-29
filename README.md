@@ -339,6 +339,29 @@ See [the walkthrough](docs/development-guide.md#live-monitor-walkthrough) and [n
 
 The [distribution plan](docs/decisions/0007-distribution.md) combines an independently usable core with optional integrations. Planned formats include a runnable portable ZIP, a Windows installer and documented source setup. Windows CPU monitoring is still in development.
 
+## Experimental Windows CPU probe
+
+The [laptop sensor check](docs/cpu-probe.md#laptop-sensor-results) found 19 temperature channels and no usable values. The [driver check](docs/cpu-probe.md#driver-registration-check) found no registered PawnIO service. Its effect on this laptop remains unverified. The Python dashboard still shows live NVIDIA data only.
+
+| File | Purpose |
+| --- | --- |
+| [Project](helpers/ThermalWatch.CpuProbe/ThermalWatch.CpuProbe.csproj) | Selects .NET 10 and LibreHardwareMonitorLib 0.9.6. |
+| [Program.cs](helpers/ThermalWatch.CpuProbe/Program.cs) | Reads available CPU temperature channels once and prints JSON. |
+| [ProbeTests.cs](helpers/ThermalWatch.CpuProbe/ProbeTests.cs) | Tests missing readings and package label handling without hardware. |
+
+## Environment diagnostics
+
+Use `python -m thermalwatch doctor` for local environment checks. Add `--sensors` for a one-time hardware check or `--driver-guide` for optional setup instructions. No driver is installed by these commands. The [Windows laptop check](docs/doctor.md#windows-laptop-baseline) returned 19 of 23 NVIDIA counters while all 19 CPU temperature channels were unavailable.
+
+| File | Purpose |
+| --- | --- |
+| [thermalwatch/doctor.py](thermalwatch/doctor.py) | Checks dependencies, service registration and optional readings. |
+| [tests/test_doctor.py](tests/test_doctor.py) | Exercises missing drivers, timeouts, privacy and sensor interpretation. |
+| [docs/doctor.md](docs/doctor.md) | Explains report states and optional setup. |
+| [Driver decision](docs/decisions/0008-optional-drivers.md) | Records the choice to keep PawnIO optional. |
+
+Review the [threat model](SECURITY.md#threat-model) before evaluating a system driver.
+
 ## Credits
 
 See [Credits and acknowledgments](credits.md) for the authors and projects behind ThermalWatch.

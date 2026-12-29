@@ -26,7 +26,7 @@ Inventory identifies a processor. It does not establish access to a sensor. The 
 
 ## Selected design
 
-Call LibreHardwareMonitorLib directly from a separate Windows helper. C# is the planned implementation language for this experiment. Python owns polling, presentation and provider coordination. The helper exposes read-only sensor operations. No external monitoring application or published WMI namespace is required by this design.
+Call LibreHardwareMonitorLib directly from a separate Windows helper. The experiment uses C#. Python owns polling, presentation and provider coordination. The helper exposes read-only sensor operations. No external monitoring application or published WMI namespace is required by this design.
 
 Start with standard permissions. If a reading requires elevation, explain the reason and affected sensors before requesting consent. Only the helper may request elevation. Declining or cancelling must preserve the rest of the session, including NVIDIA readings. Do not install drivers silently. Review the transport, caller validation, helper lifetime, dependencies and driver requirements before enabling privileged operation.
 
@@ -67,5 +67,13 @@ The missing namespace alone cannot establish whether an application is installed
 Next, check an independent reader for a labelled CPU Package value. Record the
 reader version, hardware access requirements, timestamp, original unit and value.
 Compare that label with the programmatic output before mapping the channel.
-Repeat the check on the desktop. Leave the provider decision open until both
+Repeat the check on the desktop. Keep compatibility claims open until both
 machines have evidence and failure isolation has been tested.
+
+## Build evidence
+
+The isolated laptop project restored and loaded LibreHardwareMonitorLib 0.9.6 with the .NET 10 SDK. The [first physical scan](../cpu-probe.md#laptop-sensor-results) identified the package label but produced no finite readings. The [driver check](../cpu-probe.md#driver-registration-check) found no registered PawnIO service. Keep this as a test condition until a controlled comparison establishes its effect.
+
+## Driver policy
+
+[ADR 0008](0008-optional-drivers.md) keeps PawnIO optional. The direct library experiment can return unavailable readings. Evaluate alternative readers separately if required.

@@ -417,6 +417,14 @@ Keep CPU package, individual core and maximum core readings separate. If a sourc
 
 ## Preparing the Windows CPU experiment
 
-Check the development machine with `dotnet --list-sdks` and `dotnet --list-runtimes` from a normal terminal. A runtime alone cannot build the planned helper. The SDK is a development tool, not a prerequisite for running the existing Python demo.
+Check the development machine with `dotnet --list-sdks` and `dotnet --list-runtimes` from a normal terminal. A runtime alone cannot build the CPU helper. The SDK is a development tool, not a prerequisite for running the existing Python demo.
 
 The first helper experiment should request one labelled package temperature without elevation. Record the sensor identifier, value, unit, timestamp and access result. Keep privileged access disabled until consent and failure paths have tests. See the [release targets](decisions/0007-distribution.md).
+
+### First CPU build check
+
+The laptop loaded LibreHardwareMonitorLib 0.9.6 with SDK 10.0.405 and runtime 10.0.16 in an isolated test. The [repository probe](cpu-probe.md#laptop-sensor-results) built successfully and passed ten checks. The first laptop scan returned exit code 2. Finding a channel and reading a value are separate checks.
+
+## Investigating missing readings
+
+Start with `python -m thermalwatch doctor`. Compare the registration result with `python -m thermalwatch doctor --sensors` under the same account. The first describes the environment. The second checks usable values. See the [interpretation table](doctor.md) and [threat model](../SECURITY.md#threat-model).

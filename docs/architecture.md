@@ -161,3 +161,11 @@ flowchart TD
 ```
 
 Keep each provider on a bounded timeout. A failed helper must leave the GPU result visible. Treat a lost connection as stale and clear the affected readings. The browser must never receive a privileged command interface.
+
+### Current CPU experiment
+
+The [isolated console probe](cpu-probe.md) emits one JSON report. Provider integration, elevation and recurring polling remain future work. The probe shares no state with the NVIDIA sampler.
+
+## Health checks
+
+The [doctor command](doctor.md) separates passive inventory from explicit sensor collection. It invokes a prebuilt CPU reader and the existing NVIDIA provider in separate bounded processes, without connecting to the browser. The [threat model](../SECURITY.md#threat-model) documents process and driver boundaries.

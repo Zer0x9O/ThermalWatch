@@ -94,3 +94,7 @@ The [laptop run](development-guide.md#laptop-nvml-verification) showed 100% acti
 ## Decisions behind the calculations
 
 [ADR 0003](decisions/0003-provider-contract.md) preserves missing values separately from valid zeroes. [ADR 0004](decisions/0004-demo-storage.md) carries that distinction into SQLite. [ADR 0005](decisions/0005-json-settings.md) explains the sampling interval. When comparing sessions with different intervals, compare elapsed time and coverage before comparing sample counts.
+
+### Package temperature candidates
+
+The [probe](cpu-probe.md) requires a finite value and an exact CPU Package label after trimming whitespace and ignoring case. A core maximum or distance to a limit cannot replace the package measurement. No candidate enters an anomaly calculation during this experiment.

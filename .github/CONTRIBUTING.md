@@ -59,3 +59,11 @@ Compare inventory with the provider's supported devices. Report unsupported meas
 Check the [decision index](../docs/decisions/README.md) before changing a provider, storage format, sampling contract or privilege boundary. Copy the [record template](../docs/decisions/template.md), compare the options, link the implementation and tests, and add the new row to the index. Mark open questions Proposed. When replacing an accepted decision, link both records and preserve the original reasoning.
 
 Run `python -m unittest discover -s tests -v` before opening the pull request. Check links and diagrams in the rendered Markdown. Keep hardware verification separate from automated test results.
+
+## Testing CPU probe changes
+
+Run the [hardware-free C# checks](../docs/cpu-probe.md) in addition to the Python suite. Report physical observations separately. Keep build products and personal sensor reports out of commits.
+
+## Diagnostic changes
+
+Check [doctor](../docs/doctor.md) with optional components missing and review the [threat model](../SECURITY.md#threat-model). Use synthetic reports in tests and redact machine-specific output in issues.

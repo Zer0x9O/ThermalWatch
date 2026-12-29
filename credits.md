@@ -18,6 +18,8 @@
 - [Mermaid](https://github.com/mermaid-js/mermaid), created by Knut Sveidqvist, makes the architecture and recording flowcharts readable directly on GitHub.
 - [GitHub Actions](https://github.com/features/actions) and the maintainers of [checkout](https://github.com/actions/checkout) and [setup-python](https://github.com/actions/setup-python) provide the environment for the [Windows and Linux tests](.github/workflows/tests.yml).
 
-## Planned CPU support
+## Experimental CPU probe
 
-The [Windows CPU design](docs/decisions/0002-windows-cpu-sensors.md) draws on [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/) by the [LibreHardwareMonitor contributors](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/graphs/contributors) and [C# and .NET](https://github.com/dotnet/runtime) by Microsoft and the .NET community. The helper still needs implementation and hardware validation.
+The Windows driver investigation references [PawnIO](https://github.com/namazso/PawnIO) by namazso. The probe does not distribute the driver.
+
+The [Windows CPU design](docs/decisions/0002-windows-cpu-sensors.md) draws on [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/) by the [LibreHardwareMonitor contributors](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/graphs/contributors) and [C# and .NET](https://github.com/dotnet/runtime) by Microsoft and the .NET community. The standalone probe identified the laptop CPU channels. Numeric temperature access remains unverified.

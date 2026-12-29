@@ -17,6 +17,7 @@ An **architecture decision record (ADR)** captures one choice that affects how T
 | [0005](0005-json-settings.md) | Store live sampling settings in JSON | Accepted | Retrospective | Configuration |
 | [0006](0006-local-dashboard.md) | Share the latest sample over a local browser connection | Accepted | Retrospective | Live monitoring |
 | [0007](0007-distribution.md) | Distribute an independent core with optional integrations | Accepted | 2026-12-29 | Packaging |
+| [0008](0008-optional-drivers.md) | Keep driver setup optional and separate from diagnostics | Accepted | 2026-12-29 | Security and diagnostics |
 
 The index includes historical decisions. **Accepted** means the design was chosen. Release status and verification progress belong in the [changelog](../../CHANGELOG.md) and roadmap.
 
@@ -46,7 +47,7 @@ What could break if the decision changes? If the answer involves a public interf
 ## Write a record
 
 1. Search this index and open pull requests for a related decision. If new evidence supports the same choice, add a dated evidence note or link.
-2. Copy [template.md](template.md). Choose the next unused four-digit ID and a short lowercase filename, such as `0008-example-topic.md`. Keep the ID stable. Check for numbering conflicts before merging.
+2. Copy [template.md](template.md). Choose the next unused four-digit ID and a short lowercase filename, such as `0009-example-topic.md`. Keep the ID stable. Check for numbering conflicts before merging.
 3. Start with **Proposed**. State the question in one sentence. Compare viable options against the same criteria, including what happens if the current design stays in place.
 4. Add a row to the index. Link affected code, tests and documentation. Include only sanitized examples.
 5. Record the review outcome and date. If accepted, update the architecture and relevant user instructions. If rejected, explain which constraint ruled it out.

@@ -9,3 +9,7 @@ output/
 .vscode/
 dist/
 build/
+
+# Local .NET build products, including restored binaries and generated metadata.
+/helpers/ThermalWatch.CpuProbe/bin/
+/helpers/ThermalWatch.CpuProbe/obj/

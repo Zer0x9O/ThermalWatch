@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added [environment diagnostics](docs/doctor.md), optional PawnIO guidance and a [threat model](SECURITY.md#threat-model). No automatic driver installation or elevation. Verified on Windows 11 that the NVIDIA sample remained available when the CPU probe returned no usable readings.
+
+- Added an experimental [Windows CPU temperature probe](docs/cpu-probe.md) with hardware-free tests. The laptop build and self-checks passed. The first physical scan returned 19 unavailable readings. A separate Windows check found no PawnIO service registration.
+
 - Added project credits, third-party notices, dependency details and a security policy. The offline dashboard now shows `N/A` for missing readings.
 
 - Selected direct Windows CPU library access and a hybrid distribution plan. Hardware validation and release packaging remain pending.

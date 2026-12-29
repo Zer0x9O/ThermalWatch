@@ -28,9 +28,13 @@ The [NVML driver interface](https://developer.nvidia.com/management-library-nvml
 
 [Mermaid](https://github.com/mermaid-js/mermaid/blob/develop/LICENSE) is an MIT-licensed project created by Knut Sveidqvist. GitHub renders the diagram source. The test workflow references GitHub’s [checkout](https://github.com/actions/checkout/blob/v4/LICENSE) and [setup-python](https://github.com/actions/setup-python/blob/v5/LICENSE) actions. They run in CI and are separate from application dependencies.
 
-## Planned Windows CPU helper
+## Experimental Windows CPU helper
 
-[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) publishes its library under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). The [repository](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#license) also identifies third-party components. Before shipping the helper, check the selected package, covered source files, any modifications, the [.NET runtime notices](https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT) and any drivers independently. No CPU package or driver is bundled by this documentation update.
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) publishes its library under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). The [repository](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#license) also identifies third-party components. Before shipping the helper, check the selected package, covered source files, any modifications, the [.NET runtime notices](https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT) and any drivers independently. The [project](helpers/ThermalWatch.CpuProbe/ThermalWatch.CpuProbe.csproj) restores LibreHardwareMonitorLib 0.9.6 through NuGet. This source update includes no compiled dependency or driver.
+
+### External driver under investigation
+
+[PawnIO](https://pawnio.eu/) by namazso is referenced for troubleshooting only. No driver or installer is included. The [source project](https://github.com/namazso/PawnIO) and official signed distribution have separate licensing considerations. Verify the terms of the exact artifact before considering redistribution.
 
 ## Before distributing a ZIP or installer
 

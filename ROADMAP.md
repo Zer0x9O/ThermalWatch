@@ -179,6 +179,25 @@ If a platform reports only a thermal state, show that state directly. Never conv
 
 Keep anomaly detection focused on thermal behavior. Power, utilization, clocks and PCIe counters provide context. After thermal recording and replay are reliable, evaluate broader hardware diagnostics as a separate project milestone, including driver events, power and PCIe history. Require evidence before attributing failures.
 
+### Phase B CPU probe
+
+- [x] Verify library restore, compilation and assembly loading in an isolated laptop project.
+- [x] Add an experimental [one-shot CPU helper](docs/cpu-probe.md) and hardware-free tests.
+- [x] Build the repository helper and pass its ten checks on Windows.
+- [x] Document the [first laptop scan](docs/cpu-probe.md#laptop-sensor-results).
+- [x] Record the [missing PawnIO service](docs/cpu-probe.md#driver-registration-check) on the i7-10870H laptop.
+- [ ] Identify why no finite CPU temperatures were returned under standard permissions.
+- [ ] Confirm package identity and compare readings on the laptop and desktop.
+- [ ] Integrate verified CPU channels with the CLI and browser. Keep the GPU usable after CPU failure.
+
+### Diagnostics and optional drivers
+
+- [x] Add the [doctor command](docs/doctor.md), offline driver guidance and a [threat model](SECURITY.md#threat-model).
+- [x] Verify [laptop diagnostics](docs/doctor.md#windows-laptop-baseline) with standard permissions and an unregistered PawnIO service.
+- [ ] Repeat the combined doctor checks on the desktop with standard permissions.
+- [ ] Compare sensor access with an approved driver configuration if available.
+- [ ] Investigate alternative CPU readers and expand diagnostics alongside new providers.
+
 ## Distribution milestones
 
 See [the distribution decision](docs/decisions/0007-distribution.md).

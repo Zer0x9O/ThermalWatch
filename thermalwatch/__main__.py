@@ -16,7 +16,15 @@ def main():
     # Convert the destination to a Path here so the recorder can work with folders directly.
     demo.add_argument('--out', type=Path, default=Path('output/demo'))
     commands.add_parser('inventory', help='List Windows hardware without recording')
+    # Keep diagnostics opt-in and separate from live collection and the demo.
+    doctor = commands.add_parser('doctor', help='Inspect dependencies and optional hardware support')
+    modes = doctor.add_mutually_exclusive_group()
+    modes.add_argument('--sensors', action='store_true', help='Sample hardware once')
+    modes.add_argument('--driver-guide', action='store_true', help='Print optional driver guidance only')
     args = parser.parse_args()
+    if args.command == 'doctor':
+        from .doctor import main as diagnose
+        sys.exit(diagnose(args.sensors, args.driver_guide))
     try:
         if args.command == 'demo':
             run(args.out)
