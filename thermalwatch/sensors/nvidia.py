@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from .models import Device, Reading, Snapshot
 
 
+# ADR 0001: keep vendor calls here so other providers need no NVIDIA imports.
 class Nvidia:
     def __init__(self, api):
         # Inject the library so tests can run without a GPU or driver.
@@ -36,6 +37,7 @@ class Nvidia:
     def read(self, handle):
         a = self.api
         rows = []
+        # Discard cached results after this device to avoid reusing readings across GPUs or polls.
         cache = {}
 
         def get(fn, *args):
@@ -73,6 +75,7 @@ class Nvidia:
                 raise ValueError("Unknown NVML field type")
             return getattr(f.value, member)
 
+        # Check support first. An unsupported event bit cannot establish that throttling is inactive.
         def flag(bit):
             if not get(a.nvmlDeviceGetSupportedClocksEventReasons) & bit:
                 raise ValueError("Unsupported flag")
@@ -96,6 +99,7 @@ class Nvidia:
         add("Memory clock", "MHz", lambda: get(a.nvmlDeviceGetClockInfo, a.NVML_CLOCK_MEM))
         add("Performance state", "", lambda: f"P{get(a.nvmlDeviceGetPerformanceState)}")
         add("Fan speed", "%", lambda: get(a.nvmlDeviceGetFanSpeed))
+        # Report the negotiated link at sample time. It can change as the workload changes.
         add("PCIe generation", "", lambda: get(a.nvmlDeviceGetCurrPcieLinkGeneration))
         add("PCIe width", "lanes", lambda: get(a.nvmlDeviceGetCurrPcieLinkWidth))
         add("PCIe receive", "KB/s", lambda: get(a.nvmlDeviceGetPcieThroughput, a.NVML_PCIE_UTIL_RX_BYTES))

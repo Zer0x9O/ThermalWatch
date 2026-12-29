@@ -31,6 +31,7 @@ class InventoryTests(unittest.TestCase):
                          ('Example', 8, 16))
         self.assertFalse(warnings)
 
+    # The model string alone cannot distinguish two identical graphics cards.
     def test_identical_adapter_names(self):
         devices, _ = self.scan(response([]), response([{'Name': 'A'}, {'Name': 'A'}]))
         self.assertNotEqual(devices[0].key, devices[1].key)
@@ -44,6 +45,7 @@ class InventoryTests(unittest.TestCase):
         self.assertFalse(devices)
         self.assertEqual(len(warnings), 2)
 
+    # A slow display query must leave an earlier CPU result intact.
     def test_timeout_keeps_processor(self):
         devices, warnings = self.scan(response([CPU]), subprocess.TimeoutExpired('ps', 20))
         self.assertEqual(devices[0].model, CPU['Name'])

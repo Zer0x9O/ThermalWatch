@@ -90,3 +90,7 @@ print(f"{allocated_percent:.2f}%")  # 3.92%
 ```
 
 The [laptop run](development-guide.md#laptop-nvml-verification) showed 100% activity and 3.92% capacity usage. Avoid inferring memory exhaustion or peak bandwidth from the activity counter.
+
+## Decisions behind the calculations
+
+[ADR 0003](decisions/0003-provider-contract.md) preserves missing values separately from valid zeroes. [ADR 0004](decisions/0004-demo-storage.md) carries that distinction into SQLite. [ADR 0005](decisions/0005-json-settings.md) explains the sampling interval. When comparing sessions with different intervals, compare elapsed time and coverage before comparing sample counts.

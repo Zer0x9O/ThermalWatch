@@ -17,6 +17,7 @@ from .sensors.nvidia import Nvidia
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# ADR 0005: the command line overrides a valid JSON configuration for one run.
 def interval(path, override):
     # Reject boolean and non-finite numbers before passing them to sleep().
     config = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -28,6 +29,7 @@ def interval(path, override):
     return seconds
 
 
+# ADR 0006: expose the latest sample only for this local session.
 @contextmanager
 def dashboard(seconds):
     # The browser receives a random session URL. Never serve project files by path.
@@ -48,6 +50,7 @@ def dashboard(seconds):
             pass  # Keep session URLs out of access logs.
 
         def do_GET(self):
+            # Reject requests addressed to a different host or sent from another origin.
             if self.headers.get("Host") != host or self.headers.get("Origin", origin) != origin:
                 return self.send_error(403)
             if self.path == token + "/sample" and latest:
@@ -65,6 +68,7 @@ def dashboard(seconds):
             self.end_headers()
             self.wfile.write(body)
 
+    # Port zero lets the OS select an available port on loopback.
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         host = f"127.0.0.1:{server.server_port}"
         origin = "http://" + host
@@ -96,6 +100,7 @@ def stream(provider: Provider, seconds, repeat, publish):
                     value = f"Unavailable ({item.error})"
                 else:
                     value = f"{item.value} {item.unit}".rstrip()
+                    # A power or clock reading alone cannot confirm temperature access.
                     valid |= item.label == "GPU temperature"
                 print(f"  {item.label:<30} {value}")
         sys.stdout.flush()
@@ -118,6 +123,7 @@ def main():
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     try:
+        # Load the optional driver binding only after validating the command and settings.
         import pynvml as api
     except ImportError:
         parser.error("Install NVIDIA support with python -m pip install -r requirements-nvidia.txt")

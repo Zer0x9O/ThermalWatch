@@ -22,6 +22,7 @@ def samples(second):
     return gpu, cpu, 350
 
 
+# ADR 0004: commit complete timestamps together and keep missing values explicit.
 def record(db):
     # Enable relationship checks for this connection so readings cannot reference unknown channels.
     db.execute('PRAGMA foreign_keys=ON')
@@ -61,10 +62,12 @@ def export(db, path):
         result = db.execute(query)
         # Use the query column names as headers so the header order follows the SELECT list.
         writer.writerow([field[0] for field in result.description])
+        # Stream the cursor directly so missing values become empty CSV fields.
         writer.writerows(result)
 
 
 def run(folder):
+    # Refuse an existing directory before opening SQLite to protect earlier runs.
     folder.mkdir(parents=True, exist_ok=False)
     # The connection context handles transactions. closing() also releases the database file.
     with closing(sqlite3.connect(folder / 'session.sqlite')) as db:

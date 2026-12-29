@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      # The fake provider exercises live monitoring even on runners without NVIDIA hardware.
       - run: python -m unittest discover -s tests -v
       - run: python -m thermalwatch demo
       # Only the Windows runner can exercise the real PowerShell inventory command.

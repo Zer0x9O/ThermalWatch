@@ -2,7 +2,7 @@
 
 **Next milestone — v0.2.0, live sensor collection**
 
-We want to answer one question after a freeze. Did the sensors record unusual heat before the computer stopped responding? The first release needs to identify the hardware reliably before we can interpret its readings.
+Did the sensors record unusual heat before the computer stopped responding? Interpreting a reading starts with identifying the device that produced it.
 
 [Quick start](README.md#quick-start) · [Hardware checks](#hardware-checks) · [Planned releases](#planned-releases) · [Platform support](#platform-support)
 
@@ -148,7 +148,7 @@ All 16 automated tests passed locally. The next step is to read one real tempera
 
 ## Platform support
 
-Windows comes first. The order below reflects development priorities. Each port needs its own sensor checks before we claim support.
+Windows comes first. The order below reflects development priorities. Support for each platform depends on verifying its sensors on physical hardware.
 
 1. **Linux** — start with hardware monitoring interfaces and reuse the recording format.
 2. **Android** — evaluate available thermal readings and background recording limits.
@@ -158,6 +158,9 @@ Windows comes first. The order below reflects development priorities. Each port 
 If a platform reports only a thermal state, show that state directly. Never convert it into a guessed temperature.
 
 ## v0.2.0 implementation phases
+
+- [x] Document existing design choices in the [decision index](docs/decisions/README.md).
+- [ ] Review [Windows CPU sensor access](docs/decisions/0002-windows-cpu-sensors.md) before choosing a Phase B provider.
 
 - [x] Verify [laptop NVIDIA sampling](docs/development-guide.md#laptop-nvml-verification), including the one-shot command, dashboard sampling loop and unsupported fields.
 - [x] Confirm laptop browser rendering and clearing of stale readings after Ctrl+C.

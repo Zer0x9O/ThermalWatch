@@ -6,13 +6,13 @@ A useful contribution can be as small as a set of steps that reproduces a missin
 
 Describe what you ran, what you expected and what happened instead. Include the operating system, Python version and ThermalWatch revision if known. Specify whether you used the browser prototype, the command-line demo or Windows inventory.
 
-For a hardware issue, include the component model, sensor name, expected unit and provider if known. For example, if Windows lists two graphics adapters and inventory shows only one, tell us which adapter is missing. The current inventory command lists devices. The dashboard still uses simulated readings.
+For a hardware issue, include the component model, sensor name, expected unit and provider if known. For example, if Windows lists two graphics adapters and inventory shows only one, identify the missing adapter. The current inventory command lists devices. The offline demo uses simulated readings. The separate live dashboard uses NVIDIA hardware.
 
 Remove computer names, account names, serial numbers and personal paths from screenshots and logs. If a few invented readings reproduce the problem, share those instead of a full recording.
 
 ## Set up a local copy
 
-Fork the repository, clone your fork and open PowerShell in the folder containing README.md. We use Python 3.14 for development. The starter uses the standard library.
+Fork the repository, clone your fork and open PowerShell in the folder containing README.md. Use Python 3.14 for development. Only live NVIDIA monitoring requires the optional NVIDIA bindings.
 
 ```powershell
 python -m venv .venv
@@ -51,3 +51,9 @@ Run the full test suite with the optional dependency absent as well as installed
 ## Verifying a laptop provider
 
 Compare inventory with the provider's supported devices. Report unsupported measurements separately from zeros. Distinguish terminal sampling from visual browser verification. Check both the rendered readings and the disconnected state after Ctrl+C. See the [laptop example](../docs/development-guide.md#laptop-nvml-verification).
+
+## Propose an architectural change
+
+Check the [decision index](../docs/decisions/README.md) before changing a provider, storage format, sampling contract or privilege boundary. Copy the [record template](../docs/decisions/template.md), compare the options, link the implementation and tests, and add the new row to the index. Mark open questions Proposed. When replacing an accepted decision, link both records and preserve the original reasoning.
+
+Run `python -m unittest discover -s tests -v` before opening the pull request. Check links and diagrams in the rendered Markdown. Keep hardware verification separate from automated test results.

@@ -6,6 +6,7 @@ header,footer{padding:1.3rem 0;border-bottom:1px solid #393b42}
 header b{font-size:1.35rem}header span,small{font:600 .8rem monospace;letter-spacing:.07em;color:#ffca82}
 main{padding-top:2rem}h1{margin:.2rem 0;font-size:clamp(2rem,4vw,3rem)}
 p,footer{color:#bac1cf;margin-top:0}article{margin:2rem 0}h2{font-size:1.1rem}
+/* Let the available width determine how many sensor cards fit on each row. */
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:.7rem}
 section div{background:#202126;border:1px solid #373941;border-radius:.6rem;padding:.95rem;color:#cdd2dc;font-size:.88rem;flex-wrap:wrap}
 strong{color:white;font-variant-numeric:tabular-nums}

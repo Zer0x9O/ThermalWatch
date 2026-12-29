@@ -4,7 +4,7 @@
 
 During a hard freeze the dashboard may be the first thing to stop responding. After a restart, the useful evidence is the last batch that made it to disk. The recorder should work even if the browser is closed.
 
-In the sample session the GPU moves from a first-minute median of 58°C to 72°C at 01:38 while power stays at 350 W. The final valid sample arrives at 01:52. We know the length of the gap because we wrote the fixture. In a real interruption the end time may be unknown. A missing thermal flag cannot clear a component of suspicion.
+In the sample session the GPU moves from a first-minute median of 58°C to 72°C at 01:38 while power stays at 350 W. The final valid sample arrives at 01:52. The demo deliberately leaves the final eight seconds blank, so the gap has a known duration. In a real interruption the end time may be unknown. A missing thermal flag cannot clear a component of suspicion.
 
 ## Files in this checkout
 
@@ -118,3 +118,17 @@ GPU ordinals only label the current scan. The provider never pairs an NVML index
 ## Per-device sensor availability
 
 The [laptop check](development-guide.md#laptop-nvml-verification) returned a valid GPU temperature without a thermal margin or fan speed. Keep each unsupported field unavailable. A numeric fan speed of zero on another device is a distinct result. Never substitute a target temperature for a missing thermal margin.
+
+## Design rationale
+
+The [decision index](decisions/README.md) distinguishes accepted architecture from open questions.
+
+| Boundary | Decision | Implementation |
+| --- | --- | --- |
+| Device access | [NVIDIA bindings](decisions/0001-nvidia-sensor-access.md) | [NVIDIA reader](../thermalwatch/sensors/nvidia.py) |
+| Provider output | [Shared measurements](decisions/0003-provider-contract.md) | [Models](../thermalwatch/sensors/models.py) |
+| Demo persistence | [SQLite and CSV](decisions/0004-demo-storage.md) | [Schema](../thermalwatch/schema.sql) |
+| Sampling interval | [JSON settings](decisions/0005-json-settings.md) | [Defaults](../live.json) |
+| Live display | [Loopback dashboard](decisions/0006-local-dashboard.md) | [Live command](../thermalwatch/live.py) |
+
+[CPU sensor access](decisions/0002-windows-cpu-sensors.md) remains proposed. The shipped development path currently polls NVIDIA devices only.

@@ -12,11 +12,14 @@ CREATE TABLE channels (
     device_key TEXT NOT NULL,
     sensor TEXT NOT NULL,
     unit TEXT NOT NULL,
+    -- A sensor name can recur on another device or in a later session.
     UNIQUE(session_id,device_key,sensor)
 );
 -- The same timestamp can hold observations from multiple channels.
+-- ADR 0004: store missing observations without inventing numeric values.
 CREATE TABLE readings (
     channel_id INTEGER NOT NULL REFERENCES channels(id),
+    -- Elapsed time starts at the beginning of the session, independent of the wall clock.
     elapsed_ms INTEGER NOT NULL CHECK(elapsed_ms >= 0),
     value REAL,
     quality TEXT NOT NULL CHECK(quality IN ('valid','missing','timeout','stale')),

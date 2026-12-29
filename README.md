@@ -1,21 +1,25 @@
 # ThermalWatch
 
+[Architecture decisions](docs/decisions/README.md) · [Decision template](docs/decisions/template.md)
+
 [Development guide](docs/development-guide.md) · Follow a hardware scan, inspect a recording and run the tests.
 
 > [!WARNING]
-> **ThermalWatch is a work in progress.** The dashboard and demo currently use simulated temperature readings.
+> **ThermalWatch is a work in progress.** The offline demo uses simulated temperatures. Run `python -m thermalwatch.live --dashboard` for live NVIDIA readings.
 >
-> Found a bug, a missing feature, or something unclear in the documentation? Please open a GitHub issue and tell us what you expected. See [how to report a problem](.github/CONTRIBUTING.md#report-a-problem) for what to include.
+> Found a bug, a missing feature, or something unclear in the documentation? Please open a GitHub issue and describe what you expected. See [how to report a problem](.github/CONTRIBUTING.md#report-a-problem) for what to include.
 
 ThermalWatch is a project for investigating what happened to a computer’s temperatures just before a freeze. Did a component get unusually hot? Did the sensors keep reporting long enough to tell?
 
-**Current status** — You can explore an interrupted recording in the browser, create a sample SQLite database and CSV file, and list the processors and display adapters on a Windows computer. We’re verifying hardware discovery before adding live sensor recording.
+[Zer0x9O](https://github.com/Zer0x9O) is the sole developer and maintainer of ThermalWatch.
+
+**Current status** — You can explore an interrupted recording in the browser, create a sample SQLite database and CSV file, and list the processors and display adapters on a Windows computer. Live NVIDIA monitoring is separate from the recording demo.
 
 [Quick start](#quick-start) · [Progress](#progress) · [Roadmap](ROADMAP.md) · [File guide](#file-guide) · [Code walkthrough](#code-walkthrough) · [Planned architecture](#planned-architecture)
 
 ## Quick start
 
-Open PowerShell in the folder containing this README. Use Python 3.14 for development. The Python code uses the standard library, so there are no packages to install.
+Open PowerShell in the folder containing this README. Use Python 3.14 for development. The demo and inventory use the standard library. Live NVIDIA monitoring requires the optional NVIDIA bindings.
 
 ### Show your hardware on Windows
 
@@ -37,7 +41,7 @@ Start-Process .\prototype\index.html
 
 Replay opens at **01:38**. The GPU reads 72°C, up from a first-minute median of 58°C. Reported GPU power holds at 350 W. Select **Last valid sample**, then advance one second. At **01:53** the readings disappear.
 
-That gap matters. The GPU warmed up, but the recording tells us nothing about its temperature during the final eight seconds. We can describe the rise and still leave the cause of the freeze open.
+That gap matters. The GPU warmed up before the gap. Its temperature during the final eight seconds is unknown, and the cause of the freeze remains open.
 
 ### Run the command-line tools
 
@@ -51,7 +55,7 @@ python -m unittest discover -s tests -v
 | --- | --- |
 | `inventory` | Windows PowerShell lists CPU details and display adapters with separate local labels. It does not read temperatures. |
 | `demo` | Python writes a two-minute sample session and prints the first-minute medians for GPU temperature, CPU temperature and GPU power. |
-| `unittest` | Twenty-three tests cover live monitoring, the dashboard, inventory, sample data and exports. |
+| `unittest` | Automated tests cover live monitoring, the dashboard, inventory, sample data and exports. |
 
 The demo runs on its own. It does not require the inventory command or an open browser. The browser has its own copy of the example and does not load the SQLite file.
 
@@ -127,6 +131,7 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [tests/test_recording.py](tests/test_recording.py) | Checks the interruption, reference readings, database constraints and CSV output. |
 | [tests/test_dashboard.py](tests/test_dashboard.py) | Checks both inventory panels, asset paths, partial results and replacement of stale data. |
 | [tests/test_inventory.py](tests/test_inventory.py) | Checks CPU details, duplicate adapters, missing fields, query failures and platform handling. |
+| [tests/test_decisions.py](tests/test_decisions.py) | Checks the decision index, local file links, statuses and numbered code references. |
 
 ### Documentation and repository files
 
@@ -137,6 +142,7 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [ROADMAP.md](ROADMAP.md) | Tracks hardware checks, release milestones and future platform support. |
 | [docs/architecture.md](docs/architecture.md) | Describes recording and recovery decisions, the proposed local API and the order of future releases. |
 | [docs/algorithms.md](docs/algorithms.md) | Shows how to query the gap, implement a median by hand and compare it with the standard library. |
+| [docs/decisions/README.md](docs/decisions/README.md) | Indexes the reasons behind design choices, proposed changes and evidence. |
 | [.github/workflows/tests.yml](.github/workflows/tests.yml) | Configures test runs for pushes and pull requests on Windows and Ubuntu using Python 3.12 and 3.14. |
 | [.gitignore](.gitignore) | Keeps local recordings, database files, virtual environments, editor settings and build output out of new commits. |
 | [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) | Explains how to report sensor issues, protect personal details and test changes. |
@@ -295,9 +301,6 @@ flowchart TD
 
 To work on hardware discovery, start with the [hardware checks](ROADMAP.md#hardware-checks). To experiment with the existing data first, follow the [recording lab](docs/algorithms.md).
 
-## Design credits
-
-AI was used to generate the dashboard styles, color palettes, and flowcharts in this README.
 
 ## NVIDIA temperature check
 

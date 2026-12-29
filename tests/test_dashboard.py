@@ -22,6 +22,7 @@ class DashboardTests(unittest.TestCase):
                    Device('Display adapter', 'display-2', 'Integrated graphics')]
         page = build(self.root, devices, []).read_text(encoding='utf-8')
         for device in devices:
+            # Each discovered device should appear once in Monitor and once in Profiles.
             self.assertEqual(page.count(device.model), 2)
         self.assertIn('SIMULATED TEMPERATURES', page)
 
@@ -44,6 +45,7 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('&lt;Example&gt; &amp; Co', page)
         self.assertIn('Adapter &lt;failed&gt;', page)
 
+    # An empty scan must remove old names even when the output file already exists.
     def test_empty_scan_replaces_previous_snapshot(self):
         build(self.root, [Device('CPU', 'cpu-1', 'Old CPU')], [])
         page = build(self.root, [], []).read_text(encoding='utf-8')

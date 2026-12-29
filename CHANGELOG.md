@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Clarified sole maintainership and expanded code comments across the monitoring, replay and test paths.
+
+- Added the [architecture decision index](docs/decisions/README.md), a proposal template, source references and automated consistency checks. Windows CPU sensor access remains under review.
+
 - Verified one-shot and continuous NVML sampling on the RTX 3070 Laptop GPU. Four unsupported counters left the other 19 readings available. The laptop dashboard displayed live readings and cleared them after Ctrl+C.
 
 - Added optional NVIDIA live readings in the terminal and a local browser monitor. Verified terminal readings and the live dashboard on a Windows RTX 4090.

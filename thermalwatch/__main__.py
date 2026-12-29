@@ -25,6 +25,7 @@ def main():
             devices, warnings = discover()
             for warning in warnings:
                 print(warning, file=sys.stderr)
+            # Warnings alone are recoverable. An empty inventory needs a failing exit status.
             if not devices:
                 parser.error('No hardware identified. Check the query messages above.')
             print('Windows inventory only. Temperature support has not been tested.')

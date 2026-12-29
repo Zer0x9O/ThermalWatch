@@ -45,10 +45,11 @@ ConvertTo-Json -InputObject $devices -Compress
 
 
 def positive_count(value):
-    # A zero or absent count tells us nothing about the actual number of cores.
+    # Treat zero or an absent count as unknown so the inventory never reports a processor with zero cores.
     return value if type(value) is int and value > 0 else None
 
 
+# Convert vendor-specific Windows fields to the same device format used by both views.
 def normalize(kind: str, rows: list[dict]) -> list[Device]:
     devices = []
     for number, row in enumerate(rows, 1):
@@ -67,6 +68,7 @@ def normalize(kind: str, rows: list[dict]) -> list[Device]:
     return devices
 
 
+# Return warnings alongside usable devices so callers can explain a partial scan.
 def discover() -> tuple[list[Device], list[str]]:
     if sys.platform != 'win32':
         raise OSError('Inventory requires Windows. Use the demo command on this system.')

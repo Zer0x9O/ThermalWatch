@@ -35,3 +35,7 @@ The observed GPU temperature provides no clear evidence of core overheating duri
 An earlier BIOS photo shows Gen 4 selected, with `PCIEX16(G5)_1` at ×8 and both `M.2_1` and `M.2_2` at ×4. The player confirmed the later change to Gen 3 and two installed SSDs. The [ASUS ROG Maximus Z790 Dark Hero specifications](https://rog.asus.com/motherboards/rog-maximus/rog-maximus-z790-dark-hero/spec/) state that enabling `M.2_1` limits the primary GPU slot to ×8. With that slot assignment unchanged, the observed width is expected even though the driver lists ×16 as the maximum.
 
 Keep the configuration unchanged for comparable runs. Record the time of any symptoms alongside thermal and hardware event data. This NVIDIA-SMI capture is separate from ThermalWatch provider tests.
+
+## How this capture informs the design
+
+[ADR 0001](decisions/0001-nvidia-sensor-access.md) explains the role of NVIDIA-SMI as a reference. This CSV came from that utility. The [local dashboard](decisions/0006-local-dashboard.md) keeps only the latest sample and cannot reconstruct this session.

@@ -32,6 +32,7 @@ def build(root: Path, devices: list[Device], warnings: list[str]) -> Path:
     start, end = '<!-- inventory:start -->', '<!-- inventory:end -->'
     if template.count(start) != 2 or template.count(end) != 2:
         raise ValueError('Update prototype/index.html before using the dashboard command.')
+    # Render once so Monitor and Profiles describe the same hardware scan.
     panel = render_inventory(devices, warnings)
     for _ in range(2):
         before, rest = template.split(start, 1)
@@ -49,6 +50,7 @@ def build(root: Path, devices: list[Device], warnings: list[str]) -> Path:
 def main():
     try:
         devices, warnings = discover()
+        # Build a fresh page even after an empty scan to clear old device names.
         page = build(ROOT, devices, warnings)
     except (OSError, ValueError) as error:
         raise SystemExit(str(error)) from error

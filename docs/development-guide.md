@@ -229,9 +229,9 @@ Use the pull request to explain the behavior, the checks performed and any hardw
 
 The v0.1.0 release introduced Windows discovery. The v0.1.1 patch corrected dashboard identification. A branch groups related work, a merge brings it into the shared history, and an annotated tag identifies a release commit. A documentation-only update can be merged without publishing a new version.
 
-## 9. Next engineering question
+## 9. Original sensor milestone
 
-Can ThermalWatch obtain one real temperature and identify its source? For v0.2.0, the useful result is a device, sensor name, value, unit and provider, or a specific reason the reading is unavailable. Keep demo data confined to demo paths. A missing sensor must never silently trigger a simulated substitute.
+The NVIDIA provider now reads real temperatures. [CPU sensor access](decisions/0002-windows-cpu-sensors.md) is the next open question. For v0.2.0, the useful result is a device, sensor name, value, unit and provider, or a specific reason the reading is unavailable. Keep demo data confined to demo paths. A missing sensor must never silently trigger a simulated substitute.
 
 Later milestones cover manual recording, interruption recovery, workload profiles, anomaly detection and replay. The [roadmap](../ROADMAP.md) tracks their status.
 
@@ -336,7 +336,7 @@ Observe the link during normal GPU activity and press Ctrl+C to finish. [NVIDIA'
 3. [models.py](../thermalwatch/sensors/models.py) defines a provider protocol and three records. A provider returns a snapshot, a snapshot groups devices, and a device contains readings. A future CPU reader can implement the same method.
 4. [nvidia.py](../thermalwatch/sensors/nvidia.py) receives a library object. Tests can supply a fake object in its place. Each counter has its own error boundary. The cache lasts one device sample, so paired values from the same call stay together.
 5. The terminal formats the snapshot. The optional browser uses [HTML](../prototype/live/index.html) for structure, [CSS](../prototype/live/live.css) for layout and [JavaScript](../prototype/live/live.js) to fetch and render the same data. A second tab never starts another driver poll.
-6. [test_live.py](../tests/test_live.py) exercises unavailable counters, duplicate model names, partial failure, empty scans, settings, shutdown and the read-only endpoint. Run `python -m unittest discover -s tests -v`. The [native exercise](native-integration.md) explains what the binding handles for us.
+6. [test_live.py](../tests/test_live.py) exercises unavailable counters, duplicate model names, partial failure, empty scans, settings, shutdown and the read-only endpoint. Run `python -m unittest discover -s tests -v`. The [native exercise](native-integration.md) explains which tasks the binding handles.
 
 ### Check the live monitor
 
@@ -383,3 +383,17 @@ These short observations used different machines and workloads. They establish f
 NVIDIA-SMI reported 54.25°C and 54.34°C in separate queries before ThermalWatch returned 55°C. The tools sampled at different times and display different precision. Both reported 100% memory activity. ThermalWatch reported 321.5 MiB allocated out of 8,192 MiB. See [memory activity and capacity](algorithms.md#memory-activity-and-capacity).
 
 The laptop browser displayed the RTX 3070 Laptop GPU and live measurements. After Ctrl+C stopped the collector, the page cleared the measurements and displayed `NO LIVE DATA`. Both behaviors were verified manually on December 29, 2026.
+
+## Follow a decision into the code
+
+Start with [the decision index](decisions/README.md). Search the source for `ADR 0003` and follow a reading from the provider into the snapshot. Compare the laptop's unsupported fan speed with the desktop's reported zero. That difference is why the model keeps a value and a failure reason separate.
+
+[Decision tests](../tests/test_decisions.py) check the index against the files, compare statuses, resolve relative file links and verify numbered source references. The tests do not check external sites, Markdown fragments or whether a proposed design works on hardware. Run them with `python -m unittest discover -s tests -p "test_decisions.py" -v`.
+
+## Reading the sampling configuration
+
+In [live.json](../live.json), `interval_seconds` sets the delay target between samples in seconds.
+Use a number from 0.5 through 60. For example, `python -m thermalwatch.live --watch --interval 1`
+requests one sample per second for that run and leaves the file unchanged.
+If a poll takes longer than the interval, the collector waits before polling again.
+Keep comments outside the JSON file so the standard parser can read it.

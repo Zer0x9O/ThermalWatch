@@ -51,6 +51,7 @@ class Fake:
 
 
 class LiveTests(unittest.TestCase):
+    # Verify unit conversion without losing valid zero or negative readings.
     def test_units_and_missing(self):
         sample = Nvidia(Fake()).sample()
         rows = {r.label: r for r in sample.devices[0].readings}
@@ -65,6 +66,7 @@ class LiveTests(unittest.TestCase):
         self.assertNotEqual(first.label, second.label)
         self.assertEqual(second.readings[0].value, 31)
 
+    # A failed lookup for the first GPU must not suppress the second GPU.
     def test_lost_device(self):
         fake = Fake()
         def lookup(index):
@@ -92,6 +94,7 @@ class LiveTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     interval(path, bad)
 
+    # Trace initialization and shutdown without loading a real driver.
     def test_shutdown(self):
         fake = Fake()
         calls = []
@@ -109,6 +112,7 @@ class LiveTests(unittest.TestCase):
             url = launch.call_args.args[0].rsplit("/", 1)[0] + "/sample"
             with urlopen(url, timeout=3) as response:
                 self.assertEqual(len(json.load(response)["devices"]), 2)
+            # Exercise the origin, host and path checks independently.
             for request in [Request(url, headers={"Origin":"https://example.org"}),
                             Request(url, headers={"Host":"example.org"}),
                             Request(url.replace("/sample", "/other"))]:

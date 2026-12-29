@@ -21,6 +21,7 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(row, (24, 0, 120000))
         self.assertEqual(self.db.execute('SELECT state FROM sessions').fetchone(), ('interrupted',))
 
+    # Use the same reference second as the browser replay to catch drift in the demo curves.
     def test_cursor(self):
         self.assertEqual(demo.samples(98), (72, 65, 350))
         # Check both sides of the boundary to catch a gap that starts one second too early or late.
@@ -42,5 +43,6 @@ class RecordingTests(unittest.TestCase):
             # The CSV keeps a row for every channel even when a reading is unavailable.
             self.assertEqual(len(rows), 363)
             self.assertTrue(all(r['value'] == '' for r in rows[-24:]))
+            # A second export to this path must leave the first recording untouched.
             with self.assertRaises(FileExistsError):
                 demo.run(Path(folder))

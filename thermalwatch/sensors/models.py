@@ -16,6 +16,7 @@ class Reading:
 class Device:
     label: str
     name: str
+    # Each device needs a separate list, even when two adapters share a model name.
     readings: list[Reading] = field(default_factory=list)
     error: str = ""
 
@@ -24,10 +25,12 @@ class Device:
 class Snapshot:
     source: str
     timestamp: str
+    # Keep one scan together so consumers never combine devices from different polls.
     devices: list[Device]
     error: str = ""
 
 
+# ADR 0003: consumers can use any provider that produces the shared snapshot.
 class Provider(Protocol):
     # Future providers can implement this method without inheriting driver code.
     def sample(self) -> Snapshot: ...

@@ -25,6 +25,7 @@ chart.innerHTML=html+'<path stroke="white" stroke-dasharray="4 4" d="M'+x(t)+' 1
 if(t===120)pause()
 }
 function pause(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+// Restart at zero only at the end. Otherwise resume from the selected second.
 function play(){if(t===120)draw(0);timer=setInterval(()=>draw(t+1),1000/+el('rate').value);el('play').textContent='Pause'}
 el('rate').onchange=()=>{if(timer){pause();play()}}
 el('play').onclick=()=>timer?pause():play()
@@ -40,6 +41,7 @@ function page(name){
  if(name==='Replay')draw(t)
 }
 tabs.forEach(b=>b.onclick=()=>page(b.textContent))
+// Open Replay before drawing so the chart can measure its visible width.
 function jump(n){page('Replay');draw(n)}
 window.onresize=()=>{if(!el('Replay').hidden)draw(t)}
 function profile(k){
@@ -66,6 +68,7 @@ function profile(k){
 }
 // Keep manual recordings in browser memory. Reloading the page clears these sessions.
 let capture=null,runs=[],rows=[],step,maxTime
+// Use the active timer as the recording state so a second click stops the same run.
 function recordDemo(){
  if(capture!==null){
  clearInterval(capture);capture=null;runs.push(rows);let i=runs.length
@@ -76,6 +79,7 @@ function recordDemo(){
  // Take the first sample immediately at time zero, then wait for each interval.
  capture=setInterval(tick,step*1000);tick()
 }
+// Derive demo time from the row count to keep the exported sample spacing uniform.
 function tick(){
  let s=rows.length*step,r=[s,...[0,1].map(k=>+val(s,k).toFixed(1)),350];rows.push(r)
  el('indicator').textContent='● RECORDING DEMO  '+time(s);el('elapsed').textContent=time(s)+' ELAPSED'
@@ -83,12 +87,14 @@ function tick(){
  el('live').innerHTML=[1,2].map(k=>'<polyline fill="none" stroke="'+(k===1?'#f5bd77':'#98c5ff')+'" stroke-width="3" points="'+rows.slice(-61).map((x,i)=>i*10+','+(78-x[k])*5).join(' ')+'"/>').join('')
  if(s>=maxTime)recordDemo()
 }
+// Build the download in the browser so demo exports work offline.
 function download(name,body,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download='ThermalWatch-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function saveCSV(i){
  // Index zero selects the fixed example. Manual sessions start at one. Empty cells preserve gaps.
  let data=i?runs[i-1]:Array.from({length:121},(_,s)=>s>112?[s,'','','']:[s,val(s,0).toFixed(1),val(s,1).toFixed(1),350])
  download((i?'demo-'+i:'024')+'.csv',['seconds,gpu_c,cpu_c,gpu_w',...data.map(r=>r.join(','))].join('\n'),'text/csv')
 }
+// The report describes the fixed demonstration session only.
 function report(){download('024.txt','ThermalWatch • Synthetic session 024\n\nThermal cause inconclusive.\n01:38 GPU 72 °C, CPU 65 °C, GPU power 350 W.\nFirst-minute GPU median ~58 °C. No thermal slowdown recorded.\n01:52 Last valid sample. Final 8 seconds missing.\n','text/plain')}
 // Listen on the page so buttons added after a recording also work.
 // A click on the nested time label should behave like a click on its button.

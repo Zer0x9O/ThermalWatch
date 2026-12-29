@@ -8,6 +8,7 @@ function node(tag, text) {
   return element
 }
 function render(data) {
+  // A successful request can still return an old sample if hardware polling has stalled.
   const age = Date.now() - Date.parse(data.timestamp)
   if (age > (data.interval * 2 + 3) * 1000) throw new Error('Stale sample')
   stamp.textContent = data.timestamp + ' · ' + data.interval + ' s interval'
@@ -27,6 +28,7 @@ function render(data) {
       const row = document.createElement('div')
       if (keys.includes(item.label)) row.classList.add('key')
       if (item.error) row.classList.add('missing')
+      // Use the error field so a measured zero stays visible.
       const value = item.error ? 'Unavailable · ' + item.error : item.value + ' ' + item.unit
       row.append(node('span', item.label), node('strong', value))
       grid.append(row)
@@ -35,6 +37,7 @@ function render(data) {
     devices.append(card)
   }
 }
+// ADR 0006: poll the shared snapshot. The browser never initiates a hardware scan.
 async function refresh() {
   let delay = 1000
   try {
@@ -50,6 +53,7 @@ async function refresh() {
     state.className = 'stale'
     stamp.textContent = 'Waiting for a fresh sample. Check the terminal for errors.'
   }
+  // Schedule the next poll after this request finishes to avoid overlapping responses.
   setTimeout(refresh, delay)
 }
 refresh()

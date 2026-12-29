@@ -33,3 +33,7 @@ finally:
 ```
 
 Compare this with the single call to `nvmlDeviceGetCount()` in the provider after initialization. The binding handles pointer allocation and raises exceptions for failures. A device count establishes visibility only. For structure layouts and function signatures, consult the [NVML API reference](https://docs.nvidia.com/deploy/nvml-api/latest/nvml-api-reference.html) and the matching driver headers. This example has not been run on Windows.
+
+## Why this remains an exercise
+
+[ADR 0001](decisions/0001-nvidia-sensor-access.md) compares direct native calls, command output and Python bindings. The native exercise illustrates pointer ownership and status handling. The live provider uses the bindings.
