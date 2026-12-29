@@ -1,6 +1,6 @@
 # ThermalWatch roadmap
 
-**Next milestone — v0.2.0, live sensor collection**
+**Next milestone · v0.2.0, live sensor collection**
 
 Did the sensors record unusual heat before the computer stopped responding? Interpreting a reading starts with identifying the device that produced it.
 
@@ -17,7 +17,7 @@ Version numbers describe the intended release order. A checked box means the wor
 - [x] Save simulated readings to SQLite and export them to CSV.
 - [x] Add an algorithm exercise, automated tests and a GitHub Actions workflow.
 
-## v0.1.0 — Hardware discovery
+## v0.1.0 · Hardware discovery
 
 ### Start here
 
@@ -78,7 +78,7 @@ For each check, record the Windows version, Python version, expected devices and
 
 Windows returned two display adapters on the laptop and one on the desktop. The desktop scan alone cannot explain why integrated graphics did not appear. Neither check measured live temperatures.
 
-## v0.1.1 — Dashboard hardware identification
+## v0.1.1 · Dashboard hardware identification
 
 - [x] Show the Windows inventory in Monitor and Profiles.
 - [x] Keep the demo charts separate from detected device names.
@@ -88,7 +88,7 @@ All 16 automated tests passed locally. The next step is to read one real tempera
 
 ## Planned releases
 
-### v0.2.0 — Live sensor collection
+### v0.2.0 · Live sensor collection
 
 - [x] Establish a [gaming baseline](docs/gaming-baseline.md) with NVIDIA-SMI on the Windows desktop.
 - [x] Confirm RTX 4090 temperature access with [NVIDIA's command-line tool](docs/development-guide.md#nvidia-sensor-check-on-windows) on Windows.
@@ -99,49 +99,54 @@ All 16 automated tests passed locally. The next step is to read one real tempera
 - [ ] Distinguish an unsupported sensor from denied access, a timeout or a stale reading.
 - [ ] Compare readings on physical hardware and document which devices were tested.
 
-### v0.3.0 — Recording engine
+#### Windows CPU sensor investigation
+
+- [x] Document the [initial Windows CPU probe on the i7-10870H](docs/decisions/0002-windows-cpu-sensors.md#laptop-probe).
+- [ ] Verify a labelled CPU package temperature on the laptop and repeat the comparison on the desktop.
+
+### v0.3.0 · Recording engine
 
 - [ ] Start and stop recording manually. Keep recording when the browser closes.
 - [ ] Commit each timestamp to SQLite and recover the last complete batch after an interruption.
 - [ ] Test an abrupt exit during a write. Mark the session interrupted and leave any unknown end time blank.
 
-### v0.4.0 — Thermal profiling
+### v0.4.0 · Thermal profiling
 
 - [ ] Build a separate reference for each sensor using comparable workloads.
 - [ ] Show all components together by default and let users filter by component.
 - [ ] Show how many valid samples support each reference and flag insufficient history.
 
-### v0.5.0 — Anomaly detection
+### v0.5.0 · Anomaly detection
 
 - [ ] Detect sustained temperature changes and record the readings behind each finding.
 - [ ] Report hardware throttle flags separately from statistical deviations.
 - [ ] Test short spikes, gradual rises and missing samples. Measure false alerts and detection delay.
 
-### v0.6.0 — Thermal replay
+### v0.6.0 · Thermal replay
 
 - [ ] Replay stored sessions with a shared cursor, playback controls and event markers.
 - [ ] Compare two recordings and jump directly to the last valid reading.
 - [ ] Check that the chart leaves gaps wherever a sensor stopped reporting.
 
-### v0.7.0 — Dashboard integration
+### v0.7.0 · Dashboard integration
 
 - [ ] Connect all six dashboard pages to the local recorder through the [planned API](docs/architecture.md).
 - [ ] Reopen the browser during a recording and verify that readings appear once and in order.
 - [ ] Keep sample sessions visibly separate from hardware recordings.
 
-### v0.8.0 — Reporting and exports
+### v0.8.0 · Reporting and exports
 
 - [ ] Let users save CSV, JSON and standalone HTML reports to the Desktop or another folder.
 - [ ] Include sensor coverage and missing intervals. Exclude personal paths and device serial numbers by default.
 - [ ] Compare exported readings with the saved session and replay cursor.
 
-### v0.9.0 — Release candidate
+### v0.9.0 · Release candidate
 
 - [ ] Test the Python entry point, portable executable and Windows service installer on clean systems.
 - [ ] Measure CPU, memory and disk use during extended recordings.
 - [ ] Review dependency licenses, update instructions and test removal of the service.
 
-### v1.0.0 — Stable Windows release
+### v1.0.0 · Stable Windows release
 
 - [ ] Verify discovery, capture, interruption recovery, replay and export on the documented hardware matrix.
 - [ ] Publish tested configurations, known limitations, installation instructions and release notes.
@@ -150,26 +155,36 @@ All 16 automated tests passed locally. The next step is to read one real tempera
 
 Windows comes first. The order below reflects development priorities. Support for each platform depends on verifying its sensors on physical hardware.
 
-1. **Linux** — start with hardware monitoring interfaces and reuse the recording format.
-2. **Android** — evaluate available thermal readings and background recording limits.
-3. **macOS** — verify which measurements or system thermal states are available on physical hardware.
-4. **iPhone** — test thermal state reporting and session behavior on a device.
+1. **Linux** · start with hardware monitoring interfaces and reuse the recording format.
+2. **Android** · evaluate available thermal readings and background recording limits.
+3. **macOS** · verify which measurements or system thermal states are available on physical hardware.
+4. **iPhone** · test thermal state reporting and session behavior on a device.
 
 If a platform reports only a thermal state, show that state directly. Never convert it into a guessed temperature.
 
 ## v0.2.0 implementation phases
 
 - [x] Document existing design choices in the [decision index](docs/decisions/README.md).
-- [ ] Review [Windows CPU sensor access](docs/decisions/0002-windows-cpu-sensors.md) before choosing a Phase B provider.
+- [x] Select the [Windows CPU sensor interface](docs/decisions/0002-windows-cpu-sensors.md) for Phase B.
 
 - [x] Verify [laptop NVIDIA sampling](docs/development-guide.md#laptop-nvml-verification), including the one-shot command, dashboard sampling loop and unsupported fields.
 - [x] Confirm laptop browser rendering and clearing of stale readings after Ctrl+C.
 
-- [x] Phase A implementation — optional NVIDIA reader, single and continuous sampling, JSON settings, terminal and browser views.
-- [x] Phase A desktop — read the GPU temperature through NVML once and continuously. Confirm that unavailable sensors preserve other results.
-- [x] Phase A desktop — visually verify the live dashboard and compare the observed PCIe link with the driver report.
-- [ ] Phase A desktop — compare a fresh temperature query with both views and confirm that stopping the collector clears stale values.
-- [ ] Phase B — add a CPU provider, distinguish package and core sensors and validate units in both views.
-- [ ] Phase C — evaluate additional providers, device matching and mixed hardware. Document support per platform.
+- [x] Phase A implementation · optional NVIDIA reader, single and continuous sampling, JSON settings, terminal and browser views.
+- [x] Phase A desktop · read the GPU temperature through NVML once and continuously. Confirm that unavailable sensors preserve other results.
+- [x] Phase A desktop · visually verify the live dashboard and compare the observed PCIe link with the driver report.
+- [ ] Phase A desktop · compare a fresh temperature query with both views and confirm that stopping the collector clears stale values.
+- [ ] Phase B · add a CPU provider, distinguish package and core sensors and validate units in both views.
+- [ ] Phase C · evaluate additional providers, device matching and mixed hardware. Document support per platform.
 
 Keep anomaly detection focused on thermal behavior. Power, utilization, clocks and PCIe counters provide context. After thermal recording and replay are reliable, evaluate broader hardware diagnostics as a separate project milestone, including driver events, power and PCIe history. Require evidence before attributing failures.
+
+## Distribution milestones
+
+See [the distribution decision](docs/decisions/0007-distribution.md).
+
+- [x] Select a hybrid architecture with an independent core and optional integrations.
+- [ ] Test the direct CPU library helper, permission warning and cancellation path.
+- [ ] Verify core operation with optional integrations absent or offline.
+- [ ] Publish a tested portable ZIP and Windows installer with dependency notices.
+- [ ] Verify source build instructions on a clean checkout.

@@ -1,4 +1,4 @@
-# 0001 — Use NVML Python bindings for NVIDIA monitoring
+# 0001 · Use NVML Python bindings for NVIDIA monitoring
 
 [Decision index](README.md) · [Architecture](../architecture.md) · [Live monitor walkthrough](../development-guide.md#live-monitor-walkthrough)
 

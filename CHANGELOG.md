@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+- Added project credits, third-party notices, dependency details and a security policy. The offline dashboard now shows `N/A` for missing readings.
+
+- Selected direct Windows CPU library access and a hybrid distribution plan. Hardware validation and release packaging remain pending.
+- Documented the [Windows laptop CPU probe](docs/decisions/0002-windows-cpu-sensors.md#laptop-probe) and the two unavailable sensor interfaces.
+
 - Clarified sole maintainership and expanded code comments across the monitoring, replay and test paths.
 
-- Added the [architecture decision index](docs/decisions/README.md), a proposal template, source references and automated consistency checks. Windows CPU sensor access remains under review.
+- Added the [architecture decision index](docs/decisions/README.md), a proposal template, source references and automated consistency checks. The CPU design is recorded in ADR 0002.
 
 - Verified one-shot and continuous NVML sampling on the RTX 3070 Laptop GPU. Four unsupported counters left the other 19 readings available. The laptop dashboard displayed live readings and cleared them after Ctrl+C.
 
@@ -12,7 +17,7 @@
 
 - Documented the Windows RTX 4090 sensor check and proposed NVML integration.
 
-## v0.1.1 — Dashboard Hardware Identification
+## v0.1.1 · Dashboard Hardware Identification
 
 - Removed fixed CPU and GPU model names from Monitor and Profiles.
 - Added `python -m thermalwatch.dashboard` to scan Windows hardware and open a local snapshot.
@@ -20,7 +25,7 @@
 - Labeled temperature and power readings as simulated. Opening the prototype directly skips hardware detection.
 - Added four tests for dashboard generation, including partial inventory and stale device removal.
 
-## v0.1.0 — Windows Hardware Discovery
+## v0.1.0 · Windows Hardware Discovery
 
 ### Hardware inventory
 

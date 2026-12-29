@@ -13,9 +13,13 @@ ThermalWatch is a project for investigating what happened to a computer’s temp
 
 [Zer0x9O](https://github.com/Zer0x9O) is the sole developer and maintainer of ThermalWatch.
 
-**Current status** — You can explore an interrupted recording in the browser, create a sample SQLite database and CSV file, and list the processors and display adapters on a Windows computer. Live NVIDIA monitoring is separate from the recording demo.
+**Current status**
 
-[Quick start](#quick-start) · [Progress](#progress) · [Roadmap](ROADMAP.md) · [File guide](#file-guide) · [Code walkthrough](#code-walkthrough) · [Planned architecture](#planned-architecture)
+You can explore an interrupted recording in the browser, create a sample SQLite database and CSV file, and list the processors and display adapters on a Windows computer. Live NVIDIA monitoring is separate from the recording demo.
+
+The [laptop CPU probe](docs/decisions/0002-windows-cpu-sensors.md#laptop-probe) identified the processor but returned no package temperature. Live CPU support is still under investigation.
+
+[Quick start](#quick-start) · [Progress](#progress) · [Roadmap](ROADMAP.md) · [File guide](#file-guide) · [Code walkthrough](#code-walkthrough) · [Planned architecture](#planned-architecture) · [Credits](#credits)
 
 ## Quick start
 
@@ -107,11 +111,11 @@ All 16 tests passed and the dashboard launcher saved a snapshot. Windows reporte
 - [x] Build the offline dashboard, sample recorder, CSV export and test suite.
 - [x] Add a Windows command to list processors and display adapters.
 - [x] Verify hardware discovery on a Windows system with multiple graphics adapters.
-- [ ] **Up next · v0.2.0** — read the first live temperature and explain unavailable sensors.
+- [ ] **Up next · v0.2.0** · read the first live temperature and explain unavailable sensors.
 
 See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and future platforms.
 
-**Dashboard update (v0.1.1)** — Monitor and Profiles now show detected devices separately from the simulated readings.
+**Dashboard update (v0.1.1)** · Monitor and Profiles now show detected devices separately from the simulated readings.
 
 ## File guide
 
@@ -146,6 +150,10 @@ See the [full roadmap](ROADMAP.md) for hardware checks, release milestones and f
 | [.github/workflows/tests.yml](.github/workflows/tests.yml) | Configures test runs for pushes and pull requests on Windows and Ubuntu using Python 3.12 and 3.14. |
 | [.gitignore](.gitignore) | Keeps local recordings, database files, virtual environments, editor settings and build output out of new commits. |
 | [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) | Explains how to report sensor issues, protect personal details and test changes. |
+| [credits.md](credits.md) | Credits the authors and projects behind ThermalWatch. |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Identifies upstream copyright and license notices. |
+| [SECURITY.md](SECURITY.md) | Explains private reporting and the planned CPU permission policy. |
+| [docs/dependencies.md](docs/dependencies.md) | Tracks versions, purposes, licenses and maintenance checks. |
 | [LICENSE](LICENSE) | Contains the MIT license and the copyright notice to retain when sharing the code. |
 | [docs/gaming-baseline.md](docs/gaming-baseline.md) | Documents a physical gaming session, GPU temperatures, power consumption, PCIe behavior and hardware configuration. |
 ## Code walkthrough
@@ -212,7 +220,7 @@ print(samples(98))   # (72.0, 65.0, 350)
 print(samples(113))  # (None, None, None)
 ```
 
-The tuple always follows the order in `CHANNELS` — GPU core temperature, CPU package temperature and GPU power. The temperature curves use sine waves to imitate small fluctuations. After 70 seconds the GPU curve rises by up to 14°C. After second 112 all three values become `None`.
+The tuple follows the order in `CHANNELS`, starting with GPU core temperature, CPU package temperature and GPU power. The temperature curves use sine waves to imitate small fluctuations. After 70 seconds the GPU curve rises by up to 14°C. After second 112 all three values become `None`.
 
 ### 3. Store readings without hiding gaps
 
@@ -326,3 +334,13 @@ python -m thermalwatch.live --dashboard --interval 2
 Use `--watch` for continuous terminal output alone. The new live page is separate from the six-screen demo. The original inventory, dashboard snapshot and recording demo still work without NVIDIA bindings. Live mode holds only the latest sample in memory and starts no recording.
 
 See [the walkthrough](docs/development-guide.md#live-monitor-walkthrough) and [native call exercise](docs/native-integration.md).
+
+## Planned distribution
+
+The [distribution plan](docs/decisions/0007-distribution.md) combines an independently usable core with optional integrations. Planned formats include a runnable portable ZIP, a Windows installer and documented source setup. Windows CPU monitoring is still in development.
+
+## Credits
+
+See [Credits and acknowledgments](credits.md) for the authors and projects behind ThermalWatch.
+
+[Third-party notices](THIRD_PARTY_NOTICES.md) · [Dependencies](docs/dependencies.md) · [Security policy](SECURITY.md)

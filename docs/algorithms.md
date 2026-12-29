@@ -57,7 +57,7 @@ For 60 readings the two middle positions are 29 and 30 when counting from zero. 
 
 Compare two windows using power and utilization. Scale differences by 20 W and 5 percentage points for this exercise. Moving from 350 W and 95% to 360 W and 90% gives a Manhattan distance of 10/20 + 5/5 = 1.5. Keep temperature out of that match because it is the outcome you want to investigate. These example scales need validation before real use.
 
-## Exercise — distinguish temperature from headroom
+## Exercise · distinguish temperature from headroom
 
 In the [desktop report](development-guide.md#nvidia-sensor-check-on-windows), the GPU temperature was 29.31°C and its thermal margin was 55°C. A higher temperature and a lower margin can both indicate warming. Give them separate series and exclude unavailable fields from numerical summaries.
 

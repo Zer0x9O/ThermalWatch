@@ -1,4 +1,4 @@
-# 0004 — Store demo sessions in SQLite and export CSV
+# 0004 · Store demo sessions in SQLite and export CSV
 
 [Decision index](README.md) · [Schema](../../thermalwatch/schema.sql) · [Recorder](../../thermalwatch/demo.py)
 

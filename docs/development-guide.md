@@ -2,7 +2,7 @@
 
 [Quick start](../README.md#quick-start) · [Architecture](architecture.md) · [Recording lab](algorithms.md) · [Roadmap](../ROADMAP.md)
 
-**Scope · v0.1.1** — ThermalWatch can identify hardware on Windows and replay a simulated interruption. The most useful question to ask while reading the code is *where did this value come from?*
+**Scope · v0.1.1** · ThermalWatch can identify hardware on Windows and replay a simulated interruption. The most useful question to ask while reading the code is *where did this value come from?*
 
 For example, Profiles can list two graphics adapters beside a single GPU temperature chart. Windows supplied both adapter names. A JavaScript function generated the chart. Neither adapter reported that temperature.
 
@@ -44,7 +44,7 @@ In [inventory.py](../thermalwatch/inventory.py), follow these functions in order
 3. **`normalize()`** turns each record into a frozen `Device` dataclass. Its fields give the rest of the program a consistent vocabulary. A missing model becomes `Unavailable`. An invalid core count becomes `None`.
 4. **`describe()`** formats the terminal output. Warnings go to the error stream so a caller can handle them separately. If no devices remain, the inventory command reports an error.
 
-### Exercise — distinguish identical cards
+### Exercise · distinguish identical cards
 
 Run this in a Python console opened at the project root. It works without Windows because the example supplies its own input.
 
@@ -231,7 +231,7 @@ The v0.1.0 release introduced Windows discovery. The v0.1.1 patch corrected dash
 
 ## 9. Original sensor milestone
 
-The NVIDIA provider now reads real temperatures. [CPU sensor access](decisions/0002-windows-cpu-sensors.md) is the next open question. For v0.2.0, the useful result is a device, sensor name, value, unit and provider, or a specific reason the reading is unavailable. Keep demo data confined to demo paths. A missing sensor must never silently trigger a simulated substitute.
+The NVIDIA provider now reads real temperatures. [CPU sensor access](decisions/0002-windows-cpu-sensors.md) is pending hardware validation. For v0.2.0, the useful result is a device, sensor name, value, unit and provider, or a specific reason the reading is unavailable. Keep demo data confined to demo paths. A missing sensor must never silently trigger a simulated substitute.
 
 Later milestones cover manual recording, interruption recovery, workload profiles, anomaly detection and replay. The [roadmap](../ROADMAP.md) tracks their status.
 
@@ -397,3 +397,26 @@ Use a number from 0.5 through 60. For example, `python -m thermalwatch.live --wa
 requests one sample per second for that run and leaves the file unchanged.
 If a poll takes longer than the interval, the collector waits before polling again.
 Keep comments outside the JSON file so the standard parser can read it.
+
+## Windows CPU sensor investigation
+
+For the [laptop CPU probe](decisions/0002-windows-cpu-sensors.md#laptop-probe), run each query separately in PowerShell. A failed query should leave the other results visible.
+
+```powershell
+# Identify the processor independently of temperature access.
+Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+
+# Keep firmware zones unassigned unless the hardware mapping is documented.
+Get-CimInstance -Namespace root\wmi -ClassName MSAcpi_ThermalZoneTemperature | Select-Object InstanceName, CurrentTemperature
+
+# Check optional published sensors without launching an external application.
+Get-CimInstance -Namespace root\LibreHardwareMonitor -ClassName Sensor -Filter "SensorType='Temperature'" | Select-Object Parent, Identifier, Name, Value
+```
+
+Keep CPU package, individual core and maximum core readings separate. If a source is unavailable, preserve its error and continue checking other sources.
+
+## Preparing the Windows CPU experiment
+
+Check the development machine with `dotnet --list-sdks` and `dotnet --list-runtimes` from a normal terminal. A runtime alone cannot build the planned helper. The SDK is a development tool, not a prerequisite for running the existing Python demo.
+
+The first helper experiment should request one labelled package temperature without elevation. Record the sensor identifier, value, unit, timestamp and access result. Keep privileged access disabled until consent and failure paths have tests. See the [release targets](decisions/0007-distribution.md).

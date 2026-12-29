@@ -1,12 +1,12 @@
-# 0002 — Choose a Windows CPU temperature source
+# 0002 · Choose a Windows CPU temperature source
 
 [Decision index](README.md) · [Provider contract](0003-provider-contract.md) · [Phase B](../../ROADMAP.md)
 
 | Field | Value |
 | --- | --- |
-| Status | Proposed |
+| Status | Accepted |
 | Proposed on | 2026-12-29 |
-| Decided on | Pending |
+| Decided on | 2026-12-29 |
 | Scope | Phase B, Windows CPU temperature acquisition |
 
 ## Question
@@ -15,7 +15,7 @@ Which interface can supply identifiable package and core temperatures on both te
 
 ## Constraints and options
 
-Inventory identifies a processor. It does not establish access to a sensor. The first experiment should collect one labelled temperature on demand. No CPU provider has been selected or installed.
+Inventory identifies a processor. It does not establish access to a sensor. The first experiment should collect one labelled temperature on demand. The selected provider has not yet been validated.
 
 | Candidate | Evidence needed | Operational cost to investigate |
 | --- | --- | --- |
@@ -24,7 +24,17 @@ Inventory identifies a processor. It does not establish access to a sensor. The 
 | A separate LibreHardwareMonitor reader | Verify package and core labels on both machines | Review runtime, licensing, privilege and driver requirements |
 | A vendor-specific reader | Confirm supported processor generations and sensor meanings | Evaluate portability, installation and maintenance per vendor |
 
-## Proposed experiment
+## Selected design
+
+Call LibreHardwareMonitorLib directly from a separate Windows helper. C# is the planned implementation language for this experiment. Python owns polling, presentation and provider coordination. The helper exposes read-only sensor operations. No external monitoring application or published WMI namespace is required by this design.
+
+Start with standard permissions. If a reading requires elevation, explain the reason and affected sensors before requesting consent. Only the helper may request elevation. Declining or cancelling must preserve the rest of the session, including NVIDIA readings. Do not install drivers silently. Review the transport, caller validation, helper lifetime, dependencies and driver requirements before enabling privileged operation.
+
+Collect identifiable package and core temperatures, maximum core readings, limits, thermal headroom, throttle indicators, power, voltage, clocks and utilization where available. Preserve source, device, sensor identity, units and timestamps. Keep voltage requests distinct from measured voltages. Never infer a throttle flag from temperature alone.
+
+This decision selects a design. The first hardware experiment is still pending. See [distribution](0007-distribution.md) for the distinction between built-in providers and optional integrations.
+
+## Hardware experiment
 
 Run a read-only comparison on the i7-10870H and i9-14900K. Document the source, sensor label, original unit, time, access requirements and comparison tool. Never label an unidentified thermal zone as a CPU package. Do not guess core type from its position in a list.
 
@@ -36,4 +46,26 @@ Run a read-only comparison on the i7-10870H and i9-14900K. Document the source, 
 - [ ] Test terminal and browser output together, including disconnection.
 - [ ] Review privilege, privacy and distribution requirements before adopting a dependency.
 
-Keep the experiment isolated. If a candidate fails these checks, retain the NVIDIA-only live path and document the limitation. Record the final choice and evidence here after review.
+Keep the experiment isolated. If a candidate fails these checks, retain the NVIDIA-only live path and document the limitation. Record the hardware evidence here after each check.
+
+## Laptop probe
+
+On 2026-12-29, the standalone discovery probe ran against the Windows laptop at revision `0b18674`.
+The timestamps below are UTC query start times. No temperature sample was obtained.
+
+| Time | Query | Result |
+| --- | --- | --- |
+| 18:03:20 | `root\cimv2` / `Win32_Processor` | Intel Core i7-10870H, 8 physical cores and 16 logical processors |
+| 18:03:22 | `root\wmi` / `MSAcpi_ThermalZoneTemperature` | `0x8004100C` · operation unsupported |
+| 18:03:22 | `root\LibreHardwareMonitor` / `Sensor` | `0x8004100E` · namespace absent at query time |
+
+The [WMI error definitions](https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-error-constants)
+distinguish these results from permission errors. Neither query establishes whether
+the processor exposes a usable package sensor through another interface.
+The missing namespace alone cannot establish whether an application is installed.
+
+Next, check an independent reader for a labelled CPU Package value. Record the
+reader version, hardware access requirements, timestamp, original unit and value.
+Compare that label with the programmatic output before mapping the channel.
+Repeat the check on the desktop. Leave the provider decision open until both
+machines have evidence and failure isolation has been tested.

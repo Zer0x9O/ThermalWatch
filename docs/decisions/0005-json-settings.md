@@ -1,4 +1,4 @@
-# 0005 — Store live sampling settings in JSON
+# 0005 · Store live sampling settings in JSON
 
 [Decision index](README.md) · [Configuration](../../live.json) · [Live command](../../thermalwatch/live.py)
 

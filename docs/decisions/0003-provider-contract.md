@@ -1,4 +1,4 @@
-# 0003 — Share one measurement contract across providers
+# 0003 · Share one measurement contract across providers
 
 [Decision index](README.md) · [Models](../../thermalwatch/sensors/models.py) · [NVIDIA provider](../../thermalwatch/sensors/nvidia.py)
 

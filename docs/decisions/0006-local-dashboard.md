@@ -1,4 +1,4 @@
-# 0006 — Share the latest sample over a local browser connection
+# 0006 · Share the latest sample over a local browser connection
 
 [Decision index](README.md) · [Server](../../thermalwatch/live.py) · [Browser client](../../prototype/live/live.js)
 

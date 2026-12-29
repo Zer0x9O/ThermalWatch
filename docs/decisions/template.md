@@ -1,4 +1,4 @@
-# NNNN — Choose a specific approach
+# NNNN · Choose a specific approach
 
 [Decision index](README.md)
 

@@ -63,11 +63,11 @@ Start with periodic requests for committed batches. Reconnecting clients resume 
 
 ## Delivery order
 
-- **Next milestone** — verify Windows inventory on a desktop and laptop. Add one read-only temperature provider and tests for multiple adapters, missing sensors and denied access. Display which sensors are real before enabling Start.
-- **Recorder** — manual Start and Stop, persistent sessions, interruption recovery and CSV export. Confirm the browser can close without ending a recording.
-- **Investigation** — connect the six screens, compare comparable workloads, validate event jumps and measure false alerts. Export offline HTML and CSV with optional notes.
-- **Distribution** — test the same core from Python, a portable Windows executable and a demand-start Windows service. Review provider licenses and required privileges before bundling.
-- **Later platforms** — Linux first, followed by Android, macOS and iPhone. Keep the recording format portable. Native mobile collectors may only expose thermal states. Keep those separate from readings in degrees Celsius.
+- **Next milestone** · verify Windows inventory on a desktop and laptop. Add one read-only temperature provider and tests for multiple adapters, missing sensors and denied access. Display which sensors are real before enabling Start.
+- **Recorder** · manual Start and Stop, persistent sessions, interruption recovery and CSV export. Confirm the browser can close without ending a recording.
+- **Investigation** · connect the six screens, compare comparable workloads, validate event jumps and measure false alerts. Export offline HTML and CSV with optional notes.
+- **Distribution** · test the same core from Python, a portable Windows executable and a demand-start Windows service. Review provider licenses and required privileges before bundling.
+- **Later platforms** · Linux first, followed by Android, macOS and iPhone. Keep the recording format portable. Native mobile collectors may only expose thermal states. Keep those separate from readings in degrees Celsius.
 
 ## First Windows check
 
@@ -131,4 +131,33 @@ The [decision index](decisions/README.md) distinguishes accepted architecture fr
 | Sampling interval | [JSON settings](decisions/0005-json-settings.md) | [Defaults](../live.json) |
 | Live display | [Loopback dashboard](decisions/0006-local-dashboard.md) | [Live command](../thermalwatch/live.py) |
 
-[CPU sensor access](decisions/0002-windows-cpu-sensors.md) remains proposed. The shipped development path currently polls NVIDIA devices only.
+[CPU sensor access](decisions/0002-windows-cpu-sensors.md) is selected for implementation. The shipped development path currently polls NVIDIA devices only.
+
+## Planned Windows CPU data path
+
+[CPU decision](decisions/0002-windows-cpu-sensors.md) · [Distribution](decisions/0007-distribution.md)
+
+```mermaid
+flowchart TD
+    A[Python sampler] --> B[NVIDIA provider]
+    A --> C[Windows CPU helper]
+    A --> D{Optional integration enabled?}
+    D -->|Yes| E[Additional provider]
+    D -->|No| F[Skip integration]
+    C --> G[LibreHardwareMonitorLib]
+    G --> H{Restricted reading?}
+    H -->|Yes| I{User consents after warning?}
+    I -->|No| J[Report unavailable]
+    I -->|Yes| K[Request elevation for helper only]
+    K -->|Denied| J
+    K -->|Allowed| L[Read available sensors]
+    H -->|No| L
+    L --> M[Python snapshot]
+    J --> M
+    B --> M
+    E --> M
+    M --> N[Terminal]
+    M --> O[Local dashboard]
+```
+
+Keep each provider on a bounded timeout. A failed helper must leave the GPU result visible. Treat a lost connection as stale and clear the affected readings. The browser must never receive a privileged command interface.

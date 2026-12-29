@@ -8,8 +8,8 @@ const val=(s,k)=>k?65+2*Math.sin((s-98)*.23):58+Math.min(14,Math.max(0,(s-70)*.5
 // Synchronize the slider, sensor cards and chart each time the cursor moves.
 function draw(n){
 t=Math.max(0,Math.min(120,n));el('seek').value=t;el('clock').textContent=time(t)
-for(let k=0;k<2;k++)el(k?'cpu':'gpu').textContent=t>112?'—':+val(t,k).toFixed(1)+'°C'
-el('power').textContent=t>112?'—':'350 W'
+for(let k=0;k<2;k++)el(k?'cpu':'gpu').textContent=t>112?'N/A':+val(t,k).toFixed(1)+'°C'
+el('power').textContent=t>112?'N/A':'350 W'
 el('msg').textContent=t>112?'No sample available at '+time(t)+'.':time(t)+'  ·  '+(t===112?'Last valid sample':t>=98?'GPU elevated relative to reference':t>70?'GPU warming':'Reference window')
 document.querySelectorAll('.event').forEach((b,i)=>b.classList.toggle('active',points[i]===t))
 // Map seconds to horizontal pixels and temperatures to an inverted vertical axis.
