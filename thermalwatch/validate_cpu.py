@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import statistics
 
+from .validation_diagnostics import explain
+
 
 def decode(path):
     """Accept Windows PowerShell output, UTF-8 and legacy Western CSV exports."""
@@ -78,7 +80,7 @@ def number(raw):
     return value if math.isfinite(value) else None
 
 
-def series(path, sensor=None):
+def series(path, sensor=None, *, include_plan=False):
     """Use one stable package ID. Never combine two processors or fill a gap."""
     doc = json.loads(decode(path))
     if not isinstance(doc, dict) or doc.get("Source") != "LibreHardwareMonitorLib" or not doc.get("Scans"):
@@ -103,7 +105,11 @@ def series(path, sensor=None):
         sensor = next(iter(known))
     if not sensor or sensor not in known:
         raise ValueError("Select --sensor from " + ", ".join(sorted(known)))
-    return sensor, [(stamp, values.get(sensor)) for stamp, values in frames]
+    # Older captures may not include the requested count. Never infer it from received rows.
+    samples = [(stamp, values.get(sensor)) for stamp, values in frames]
+    if include_plan:
+        return sensor, samples, doc.get("PlannedScans")
+    return sensor, samples
 
 
 def reference(header, rows, column, date_order, offset):
@@ -167,8 +173,11 @@ def compare(samples, reference_rows, tolerance_ms):
         if i not in matched and j not in used:
             matched[i] = (j, lag)
             used.add(j)
+    # Explain the finished assignment without changing the B7 selection rule.
+    diagnostics = explain(samples, reference_rows, matched, tolerance_ms)
     if not matched:
-        raise ValueError("No matched readings. Check recording overlap, date order, UTC offset and selected column.")
+        reasons = ", ".join(f"{k}={v}" for k, v in diagnostics["reason_counts"].items())
+        raise ValueError("No matched readings. " + (reasons or "No scans collected."))
     # Report every paired observation so a short series remains auditable.
     pairs, errors = [], []
     for i in sorted(matched):
@@ -196,7 +205,7 @@ def compare(samples, reference_rows, tolerance_ms):
                 mae_c=round(statistics.mean(errors), 3),
                 rmse_c=round(math.sqrt(statistics.mean(x*x for x in errors)), 3),
                 median_absolute_c=round(statistics.median(errors), 3),
-                maximum_absolute_c=max(errors), pairs=pairs)
+                maximum_absolute_c=max(errors), pairs=pairs, **diagnostics)
 
 
 def main():
@@ -225,10 +234,10 @@ def main():
             return
         if not (args.column and args.date_order and args.offset):
             parser.error("Comparison requires --column, --date-order and --offset")
-        sensor, samples = series(args.series, args.sensor)
+        sensor, samples, planned = series(args.series, args.sensor, include_plan=True)
         values = reference(header, rows, args.column, args.date_order, args.offset)
         summary = compare(samples, values, args.tolerance_ms)
-        print(json.dumps(dict(sensor=sensor, column=args.column, label=header[args.column-1],
+        print(json.dumps(dict(sensor=sensor, planned_scans=planned, column=args.column, label=header[args.column-1],
                               group=groups[args.column - 1], tolerance_ms=args.tolerance_ms, **summary), indent=2, allow_nan=False))
     except (ValueError, TypeError, KeyError, OSError, csv.Error, OverflowError, AttributeError) as exc:
         parser.error(str(exc))

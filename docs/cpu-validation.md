@@ -68,6 +68,10 @@ The one-minute window schedules starts at seconds 0 through 59. Slow refreshes c
 
 The CSV must begin with date and 24-hour time columns and use four-digit years. Date orders are mdy, dmy and ymd. The reference heading must be CPU Package [°C], optionally followed by a bracketed index. The parser accepts comma, tab and semicolon separators. Use `--sensor` with the full package ID if the helper reports multiple packages. Capture a new run if the clock offset changes.
 
+## Explaining missing pairs
+
+Review `reason_counts`, `scan_diagnostics` and `reference_gaps` for each group. The [measurement quality guide](measurement-quality.md) explains the timing evidence and documents the four intervals found in Idle 01. The validator leaves measurements unchanged and computes error metrics on the original paired observations.
+
 ## Idle 01 paired laptop capture
 
 The December 30, 2026 i7-10870H capture began at 15:12:33.373 UTC. ThermalWatch started all 60 scheduled scans, with a mean interval of 1000.151 ms. All 60 package readings were finite. The final scan started 8.91 ms after its target. A one-minute window schedules starts at seconds 0 through 59.

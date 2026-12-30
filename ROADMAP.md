@@ -9,7 +9,11 @@
 - [x] Verify CSV parsing and package group identification on a laptop export.
 - [x] Add configurable sampling windows for paired CPU package logs.
 - [x] Record a paired laptop series and review timing and differences.
-- [ ] Investigate gaps and repeat the idle comparison before selecting a package reference.
+- [x] Explain unmatched scans and group reference gaps in offline CPU comparisons.
+- [ ] Repeat the idle comparison before selecting a package reference.
+- [ ] Implement evidence-based quality flags and retain original values.
+- [ ] Add per-sensor indicators and a diagnostics dashboard.
+- [ ] Add optional runtime performance measurements and additional reference providers.
 - [ ] Cross-check zero power readings under comparable workloads.
 - [x] Compare the laptop package series with both HWiNFO groups. See [Idle 01](docs/cpu-validation.md).
 - [ ] Repeat the paired experiment on the desktop and verify its sensor mapping independently.

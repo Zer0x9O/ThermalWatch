@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explain unmatched CPU scans, report coverage and group gaps in reference logs.
+
 - Use project-relative validation paths and acknowledge HWiNFO as an optional external reference.
 
 - Document the Idle 01 comparison reproduced on Windows, including eight unmatched scans and the limits of the reference readings.

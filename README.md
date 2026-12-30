@@ -1,5 +1,9 @@
 # ThermalWatch
 
+## Measurement quality
+
+The [offline validator](docs/measurement-quality.md) reports why scans went unmatched and groups them by reference interval. The first laptop recording had 60 finite package readings and 52 matches per group. Four gaps in the external log accounted for all eight unmatched scans.
+
 ## Windows CPU diagnostics
 
 The standalone helper can list channels with `--discover`, take a single reading with `--once` or collect package temperatures with `--series`. The [probe guide](docs/cpu-probe.md) explains the separate administrator consent check. ThermalWatch never requests elevation automatically.

@@ -1,5 +1,9 @@
 # ThermalWatch development guide
 
+## Testing measurement quality
+
+Use `python -m unittest discover -s tests -p test_validation_diagnostics.py -v` to run the nine diagnostic tests without hardware. Replay the two [Idle 01 comparisons](cpu-validation.md) at 600 ms. Compare the original paired scans and metrics before reviewing the new [diagnostic fields](measurement-quality.md).
+
 ## Reproducing CPU validation
 
 Build the Release helper as a standard user. Run its `--self-test` mode to exercise the permission matrix and virtual clock without hardware access. The [probe guide](cpu-probe.md) covers physical tests and the [validation guide](cpu-validation.md) covers paired recordings.

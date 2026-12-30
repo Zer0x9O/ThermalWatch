@@ -1,5 +1,9 @@
 # ThermalWatch architecture
 
+## Offline quality diagnostics
+
+The Python validator passes its completed one-to-one assignment to `validation_diagnostics.explain`. That function uses timestamp evidence to classify each collected scan. It has no driver, recording or dashboard access. The [B8 plan](measurement-quality.md) separates these comparison results from future sensor reliability flags.
+
 ## CPU collection and offline comparison
 
 The C# helper reads CPU channels through LibreHardwareMonitorLib. PawnIO supports low-level Windows access. NVIDIA collection uses NVML independently. The helper checks consent before physical sampling and sends warnings to stderr so stdout remains machine-readable JSON.

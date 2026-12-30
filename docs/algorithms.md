@@ -1,5 +1,9 @@
 # Recording lab
 
+## Explaining unmatched scans
+
+The [diagnostic pass](measurement-quality.md) indexes all reference times and finite reference times separately. Binary search finds the closest timestamp and checks whether any finite value lies inside the inclusive tolerance. Identical distances prefer the earliest CSV row in file order. The assigned lag can differ from the nearest distance. Count a bracketing interval only once, even when it contains several unmatched scans.
+
 ## Offline CPU package comparison
 
 The [validation procedure](cpu-validation.md) compares one package ID with one Celsius reference column at a time. For every finite pair within the tolerance, compute lag as reference time minus scan start. Sort candidates by absolute lag, then scan and row position. Accept a pair only if both positions are unused. This greedy rule avoids reusing a reference row but may leave a valid scan unmatched.
