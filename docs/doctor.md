@@ -1,8 +1,10 @@
 # Environment diagnostics
 
-## Manual CPU privilege comparison
+## Interpreting CPU diagnostics
 
-The standalone `--discover` command leaves doctor output unchanged. Its 59 elevated laptop entries span six categories. The temperature probe covers only the 19 temperature and headroom entries. Doctor still refuses elevated sampling and never forwards the diagnostic flag. A standard 0/19 report can coexist with a successful [standalone administrator comparison](cpu-probe.md).
+Doctor refuses elevated sensor checks and never forwards the consent flag. On the tested laptop, a standard 0/19 temperature result coexisted with successful [standalone elevated sampling](cpu-probe.md). Discovery enumerated 59 channels across six categories when elevated.
+
+The [offline comparison](cpu-validation.md) counts matched timestamps separately. A missing match does not imply that the CPU helper failed. Doctor does not require HWiNFO.
 
 
 [Overview](../README.md) · [Driver decision](decisions/0008-optional-drivers.md) · [Threat model](../SECURITY.md#threat-model)

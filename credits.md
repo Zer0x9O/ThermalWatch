@@ -23,3 +23,7 @@
 The Windows driver investigation references [PawnIO](https://github.com/namazso/PawnIO) by namazso. The probe does not distribute the driver.
 
 The [Windows CPU design](docs/decisions/0002-windows-cpu-sensors.md) draws on [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/) by the [LibreHardwareMonitor contributors](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/graphs/contributors) and [C# and .NET](https://github.com/dotnet/runtime) by Microsoft and the .NET community. The standalone probe identified the laptop CPU channels. Numeric temperature access remains unverified.
+
+## HWiNFO
+
+[HWiNFO®](https://www.hwinfo.com/) by Martin Malík and REALiX, s.r.o. supplied the reference CSV format and sensor readings used in the [CPU validation experiments](docs/cpu-validation.md). ThermalWatch reads user-exported logs offline. HWiNFO64 is optional and distributed separately.

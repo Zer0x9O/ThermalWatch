@@ -1,8 +1,18 @@
 # ThermalWatch development guide
 
-## Manual CPU privilege comparison
+## Reproducing CPU validation
 
-Build in a standard terminal and run the helper with `--self-test`. The permission matrix uses synthetic role values. Run the helper self-tests after rebuilding and check the discovery role matrix and unit tests. B6 passed 37 C# checks and 36 Python tests on the laptop. Match snapshots by processor and sensor ID. Review missing, null and zero values separately. See the [B6 comparison](cpu-probe.md). The following counts describe B5. The laptop build passed 27 helper checks and 36 Python tests. The [physical comparison](cpu-probe.md) separately verified six complete elevated scans.
+Build the Release helper as a standard user. Run its `--self-test` mode to exercise the permission matrix and virtual clock without hardware access. The [probe guide](cpu-probe.md) covers physical tests and the [validation guide](cpu-validation.md) covers paired recordings.
+
+| Laptop checkpoint | Python tests | C# checks |
+| --- | ---: | ---: |
+| B5 | 36 | 27 |
+| B6 | 36 | 37 |
+| B7 Idle 01 | 49 | 47 |
+
+The 13 validator tests are included in the 49 Python tests. Run them separately with `python -m unittest discover -s tests -p test_validate_cpu.py -v`.
+
+Before comparing a new recording, verify date order, UTC offset and sensor groups. Match discovery snapshots by processor and sensor ID. Check scan coverage and timing before interpreting differences. Keep the original captures private and record the settings alongside summary results.
 
 
 [Quick start](../README.md#quick-start) · [Architecture](architecture.md) · [Recording lab](algorithms.md) · [Roadmap](../ROADMAP.md)

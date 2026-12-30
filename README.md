@@ -1,8 +1,12 @@
 # ThermalWatch
 
-## Manual CPU privilege comparison
+## Windows CPU diagnostics
 
-Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. The optional CPU helper supports `--discover` for a single channel inventory. The i7-10870H returned 22 finite values across 49 channels under standard privileges and 59 across 59 when elevated. See the [discovery comparison](docs/cpu-probe.md) for the power caveat. On the i7-10870H laptop, the standalone probe returned 19/19 finite entries with explicit administrator consent and 0/19 under standard privileges. See [CPU diagnostics](docs/cpu-probe.md).
+The standalone helper can list channels with `--discover`, take a single reading with `--once` or collect package temperatures with `--series`. The [probe guide](docs/cpu-probe.md) explains the separate administrator consent check. ThermalWatch never requests elevation automatically.
+
+On an i7-10870H laptop, standard discovery returned 22 finite values across 49 channels, including four zero power readings that need verification. Elevated discovery returned 59 finite values across 59 channels. The temperature probe returned 0 of 19 finite entries under standard access and 19 of 19 with explicit administrator consent.
+
+The first [offline HWiNFO comparison](docs/cpu-validation.md) paired 52 of 60 scans with each package group. Temperature agreement remains under investigation. Use `--list` to identify the groups in each export. HWiNFO is optional.
 
 
 [Architecture decisions](docs/decisions/README.md) · [Decision template](docs/decisions/template.md)
@@ -368,6 +372,8 @@ Use `python -m thermalwatch doctor` for local environment checks. Add `--sensors
 Review the [threat model](SECURITY.md#threat-model) before evaluating a system driver.
 
 ## Credits
+
+Thanks to Martin Malík and REALiX, s.r.o. for [HWiNFO®](https://www.hwinfo.com/), used for independent CPU sensor comparisons. See [credits](credits.md) for details.
 
 See [Credits and acknowledgments](credits.md) for the authors and projects behind ThermalWatch.
 

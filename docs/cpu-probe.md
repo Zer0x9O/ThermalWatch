@@ -2,7 +2,17 @@
 
 ## Manual CPU privilege comparison
 
-Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. ### Discovering CPU channels
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. See [CPU validation](cpu-validation.md) for the roles of LibreHardwareMonitorLib, PawnIO and HWiNFO64 and the offline comparison procedure.
+
+### Reading a timed report
+
+`PlannedScans` counts scheduled starts. `ActualScans` counts completed snapshots, including snapshots with missing values. Check the individual package entries before interpreting either number. The [Idle 01 comparison](cpu-validation.md) had 60 finite readings and 52 matches per reference group.
+
+### Timed CPU package series
+
+Use `--series --duration 60 --interval-ms 1000` for a one-minute window. Duration accepts 1 to 300 whole seconds and interval accepts 500 to 5000 milliseconds up to the window length. Both options are required together in this order. On an administrator token append `--allow-elevated` last. The helper never requests elevation or writes files. The default series still collects six scans.
+
+### Discovering CPU channels
 
 From a standard terminal, run `dotnet $dll --discover` with the Release helper path defined below or supplied directly. The helper refreshes each CPU twice, one second apart, then prints the second snapshot. It reports the top-level CPU channels exposed by LibreHardwareMonitor. It does not save the report or change hardware settings.
 

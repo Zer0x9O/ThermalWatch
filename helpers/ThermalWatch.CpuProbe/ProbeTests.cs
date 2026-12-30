@@ -7,6 +7,44 @@ internal static class ProbeTests
     {
         var checks = new List<(string Name, bool Passed)>();
         // Simulate each token state without requesting privileges or sampling hardware.
+        // Test permission matching and numeric limits without opening the CPU.
+        {
+            string[] timedArgs = ["--series", "--duration", "60", "--interval-ms", "1000"];
+            string[] elevatedArgs = [.. timedArgs, "--allow-elevated"];
+            checks.Add(("standard timed", Program.Allowed(timedArgs, false)));
+            checks.Add(("elevated timed", Program.Allowed(elevatedArgs, true)));
+            checks.Add(("timed consent required", !Program.Allowed(timedArgs, true)));
+            checks.Add(("timed flag refused", !Program.Allowed(elevatedArgs, false)));
+            checks.Add(("duration limit", !Program.Allowed(["--series", "--duration", "301", "--interval-ms", "1000"], false)));
+            checks.Add(("interval limit", !Program.Allowed(["--series", "--duration", "60", "--interval-ms", "0"], false)));
+            checks.Add(("incomplete plan", !Program.Allowed(["--series", "--duration", "60"], false)));
+            checks.Add(("single mode unchanged", !Program.Allowed(["--once", "--duration", "60", "--interval-ms", "1000"], false)));
+
+            // A 135 ms refresh must not turn a 1 s cadence into 1.135 s.
+            // Virtual time is in milliseconds. These checks exercise scheduling only,
+            // independently of the CPU sensors and the external reference logger.
+            long virtualTick = 0;
+            var timedStarts = new List<long>();
+            var regularSeries = Program.Timed(60, 1000, () =>
+            {
+                timedStarts.Add(virtualTick);
+                virtualTick += 135;
+                return new List<Processor>();
+            }, () => virtualTick, ms => virtualTick += ms);
+            checks.Add(("sixty starts", regularSeries.Count == 60 && timedStarts[^1] == 59000));
+
+            // A slow read skips the missed slot. It cannot produce a burst.
+            virtualTick = 0;
+            timedStarts.Clear();
+            Program.Timed(4, 1000, () =>
+            {
+                timedStarts.Add(virtualTick);
+                virtualTick += 1300;
+                return new List<Processor>();
+            }, () => virtualTick, ms => virtualTick += ms);
+            checks.Add(("missed slot", timedStarts.SequenceEqual(new long[] { 0, 2000 })));
+        }
+
         // Verify channel classification without loading hardware or changing privileges.
         checks.Add(("headroom", Program.Category("Temperature", "CPU Core #1 Distance to TjMax") == "ThermalHeadroom"));
         checks.Add(("case and trim", Program.Category("Temperature", "distance to TJMAX ") == "ThermalHeadroom"));

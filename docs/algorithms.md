@@ -1,5 +1,13 @@
 # Recording lab
 
+## Offline CPU package comparison
+
+The [validation procedure](cpu-validation.md) compares one package ID with one Celsius reference column at a time. For every finite pair within the tolerance, compute lag as reference time minus scan start. Sort candidates by absolute lag, then scan and row position. Accept a pair only if both positions are unused. This greedy rule avoids reusing a reference row but may leave a valid scan unmatched.
+
+For matched readings let d equal ThermalWatch minus reference temperature in °C. Bias is the mean of d. MAE averages absolute differences. RMSE is the square root of the mean squared difference. The median and maximum use absolute differences. Pearson correlation is undefined if either series is constant. No matches produce an error. Unmatched scans never enter the error statistics.
+
+Differences of +3 and -4 °C give bias -0.5 °C, MAE 3.5 °C and RMSE about 3.536 °C. Report matched counts beside these metrics.
+
 Run the demo once, then look at the final seconds of the GPU trace. In a SQLite viewer, open output/demo/session.sqlite and run this query.
 
 ```sql

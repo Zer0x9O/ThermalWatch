@@ -2,6 +2,12 @@
 
 [Project overview](../README.md) · [Credits](../credits.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Security policy](../SECURITY.md)
 
+## CPU validation dependencies (B7)
+
+[HWiNFO®](https://www.hwinfo.com/) by Martin Malík and REALiX, s.r.o. is the optional source of reference CSV exports. See [credits](../credits.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
+
+The validator reads saved local CSV and JSON files. HWiNFO polling and the helper schedule run independently. The Python validator uses only the standard library. The C# helper uses LibreHardwareMonitorLib 0.9.6. PawnIO 2.2.0 was installed during the laptop experiment. HWiNFO64 is an optional external CSV source. It is distributed separately under its own license. See [CPU validation](cpu-validation.md).
+
 ## Running from source
 
 The demo and inventory use Python’s standard library. Only live NVIDIA monitoring needs the optional Python package. The separate [CPU probe](cpu-probe.md) uses the .NET SDK. Hardware discovery on Windows and access to individual temperature sensors are separate checks.

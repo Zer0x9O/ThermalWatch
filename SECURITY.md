@@ -1,8 +1,10 @@
 # Security policy
 
-## Manual CPU privilege comparison
+## CPU diagnostics and local recordings
 
-Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. CPU discovery uses the same explicit consent check and prints device identifiers. Review output before sharing. Administrator rights extend to the helper and its loaded dependencies. Review the build and dependencies before running. Keep development tools, Python and the browser at standard privileges. Close the separate administrator terminal immediately after testing. The flag records intent and grants no rights. The laptop check confirmed that both mismatched token and flag combinations exited with code 1 before sampling.
+Build, test and compare recordings in a standard terminal. Only run a trusted, reviewed CPU helper and its dependencies in a separate administrator terminal when necessary. The helper checks the current token and requires `--allow-elevated` as the final argument for administrator sampling. It refuses mismatched token and flag combinations before sampling. The flag grants no rights. No automatic elevation or driver installation occurs.
+
+Close the administrator terminal after the diagnostic. Keep raw logs outside Git. CSV headers, sensor identifiers, timestamps and unrelated measurements can expose system details. Review any report before sharing it.
 
 
 ## Report a vulnerability privately

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Use project-relative validation paths and acknowledge HWiNFO as an optional external reference.
+
+- Document the Idle 01 comparison reproduced on Windows, including eight unmatched scans and the limits of the reference readings.
+- Add configurable CPU package sampling windows and report planned and actual scan counts.
+- Handle appended HWiNFO channels, report signed bias and correlation, and document the first paired idle run.
+- Support variable-width HWiNFO timestamps and distinguish package columns using sensor group labels.
+- Added an offline CPU package comparison command for saved helper JSON and HWiNFO CSV files.
 - Added CPU channel discovery with separate thermal headroom labels. Documented the 49 and 59 channel laptop inventories and flagged standard power readings for verification.
 - Added opt-in administrator CPU diagnostics and privilege checks for both sampling modes. Verified single and repeated CPU package readings on the i7-10870H laptop.
 

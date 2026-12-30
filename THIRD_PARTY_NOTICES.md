@@ -42,3 +42,7 @@ The [NVML driver interface](https://developer.nvidia.com/management-library-nvml
 2. Match each file to its version and upstream copyright, license, attribution and disclaimer. Include required texts and source access information with each artifact.
 3. Record changes to covered files and verify source availability where applicable.
 4. Compare the shipped notices against the final archive and installer contents.
+
+## HWiNFO
+
+[HWiNFO®](https://www.hwinfo.com/) © 1995–2026 Martin Malik, REALiX s.r.o. HWiNFO64 is a separate reference application. ThermalWatch does not distribute its binaries or SDK. See the publisher’s [license agreement](https://www.hwinfo.com/files/license.pdf).

@@ -66,6 +66,8 @@ internal static class Program
     internal static bool Found(IEnumerable<Processor> devices) =>
         devices.Any(cpu => cpu.Temperatures.Any(r => r.PackageCandidate && r.Value.HasValue));
 
+    // LibreHardwareMonitorLib owns CPU reads and any underlying PawnIO access.
+    // HWiNFO is an optional external reference. The validator aligns saved scan starts.
     // Keep one library session open. Repeated process starts would reset initialization.
     internal static List<List<Processor>> Collect(int count, Func<List<Processor>> sample, Action wait)
     {
@@ -79,7 +81,7 @@ internal static class Program
         return scans;
     }
 
-    private static int Probe(bool series, bool administrator)
+    private static int Probe(bool series, bool administrator, int seconds, int interval)
     {
         var scans = new List<List<Processor>>();
         var times = new List<DateTimeOffset>();
@@ -95,9 +97,11 @@ internal static class Program
             computer.Open();
             // Capture independent processor records for every refresh, including empty scans.
             var opened = computer;
-            scans = Collect(series ? 6 : 1, () =>
+            List<Processor> Sample()
             {
                 var frame = new List<Processor>();
+                // This timestamp precedes the sensor refresh. A reference logger may
+                // observe a different instant even when both use one-second intervals.
                 times.Add(DateTimeOffset.UtcNow);
                 foreach (IHardware hardware in opened.Hardware)
                 {
@@ -105,8 +109,20 @@ internal static class Program
                         frame.Add(ReadCpu(hardware));
                 }
                 return frame;
-            }, () => Thread.Sleep(1000));
-            devices = scans[^1];
+            }
+
+            // Preserve the original one-shot and six-scan behavior by default.
+            if (seconds == 0)
+                scans = Collect(series ? 6 : 1, Sample, () => Thread.Sleep(1000));
+            else
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                scans = Timed(seconds, interval, Sample, () => clock.ElapsedMilliseconds, Thread.Sleep);
+            }
+            if (scans.Count == 0)
+                error = "No scans in the requested window";
+            else
+                devices = scans[^1];
             if (scans.Any(frame => frame.Count == 0))
                 error = "No CPU device returned by the library";
         }
@@ -144,6 +160,12 @@ internal static class Program
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 Source = "LibreHardwareMonitorLib", Administrator = administrator, Scans = frames,
+                // The window includes time zero and excludes its end.
+                DurationSeconds = seconds == 0 ? (int?)null : seconds,
+                IntervalMs = seconds == 0 ? (int?)null : interval,
+                PlannedScans = seconds == 0 ? 6 : (seconds * 1000 + interval - 1) / interval,
+                // Count snapshots here. Only offline alignment can count reference matches.
+                ActualScans = scans.Count,
                 AnyPackageCandidate = any, Error = error, CleanupError = cleanup, ExitCode = status
             }));
             return status;
@@ -256,11 +278,59 @@ internal static class Program
         return code;
     }
 
-    // Accept only bounded CPU diagnostics with an optional final consent flag.
+    // Keep the same consent boundary for every physical command.
     internal static bool Allowed(string[] args, bool administrator) =>
-        administrator
-            ? args is ["--once" or "--series" or "--discover", "--allow-elevated"]
-            : args is ["--once" or "--series" or "--discover"];
+        TryPlan(args, administrator, out _, out _);
+
+    internal static bool TryPlan(string[] args, bool administrator, out int seconds, out int interval)
+    {
+        seconds = 0;
+        interval = 1000;
+        // A final flag is mandatory only for a token that is already elevated.
+        bool consent = args.Length > 0 && args[^1] == "--allow-elevated";
+        if (consent != administrator)
+            return false;
+        var request = consent ? args[..^1] : args;
+        if (request is ["--once" or "--series" or "--discover"])
+            return true;
+
+        // Require both numeric arguments in a fixed order. No indefinite collection.
+        if (request is not ["--series", "--duration", _, "--interval-ms", _])
+            return false;
+        return int.TryParse(request[2], System.Globalization.NumberStyles.None,
+                   System.Globalization.CultureInfo.InvariantCulture, out seconds)
+            && int.TryParse(request[4], System.Globalization.NumberStyles.None,
+                   System.Globalization.CultureInfo.InvariantCulture, out interval)
+            && seconds is >= 1 and <= 300
+            && interval is >= 500 and <= 5000 && interval <= seconds * 1000;
+    }
+
+    // Schedule against elapsed time so refresh latency does not accumulate.
+    // Tests supply a virtual clock. UTC timestamps still come from the actual scan.
+    internal static List<List<Processor>> Timed(int seconds, int interval,
+        Func<List<Processor>> sample, Func<long> elapsed, Action<int> sleep)
+    {
+        var scans = new List<List<Processor>>();
+        long limit = seconds * 1000L;
+        for (long due = 0; due < limit; due += interval)
+        {
+            long now = elapsed();
+            while (now < due)
+            {
+                sleep((int)(due - now));
+                now = elapsed();
+            }
+            if (now >= limit)
+                break;
+            // Skip elapsed slots after a delay instead of replaying missed reads.
+            due = now / interval * interval;
+            scans.Add(sample());
+            long next = elapsed();
+            if (next > due + interval)
+                due = ((next - 1) / interval) * interval;
+        }
+        return scans;
+    }
 
     public static int Main(string[] args)
     {
@@ -288,8 +358,9 @@ internal static class Program
         }
 
         // Fail closed for mismatched tokens, extra options and empty arguments.
-        if (!Allowed(args, administrator))
+        if (!TryPlan(args, administrator, out int seconds, out int interval))
         {
+            Console.Error.WriteLine("Timed syntax: --series --duration 1..300 --interval-ms 500..5000");
             Console.Error.WriteLine(administrator
                 ? "Refused. Elevated diagnostics require --once, --series or --discover followed by --allow-elevated."
                 : "Use --once, --series or --discover. The elevated flag requires an administrator terminal.");
@@ -302,6 +373,6 @@ internal static class Program
         // Dispatch only after the same consent check used for temperatures.
         if (args[0] == "--discover")
             return Discover(administrator);
-        return Probe(args[0] == "--series", administrator);
+        return Probe(args[0] == "--series", administrator, seconds, interval);
     }
 }

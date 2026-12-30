@@ -1,5 +1,9 @@
 # Contributing to ThermalWatch
 
+## CPU comparison reports
+
+For [offline validation](../docs/cpu-validation.md), include the helper version or commit, workload, polling interval, date order, UTC offset, reference group, tolerance and matched counts. Distinguish a missing helper value from a missing reference match. Share sanitized summaries and synthetic test cases. Keep raw hardware exports and personal paths out of commits.
+
 For a suspected vulnerability, follow the [security policy](../SECURITY.md) before sharing details. For dependency changes, follow the [maintenance checklist](../docs/dependencies.md#changing-a-dependency).
 
 A useful contribution can be as small as a set of steps that reproduces a missing reading. If you’re new to the project, start with the [README](../README.md) and try the sample session.

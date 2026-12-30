@@ -1,8 +1,12 @@
 # ThermalWatch architecture
 
-## Manual CPU privilege comparison
+## CPU collection and offline comparison
 
-The discovery finite count includes numeric zeros. It measures availability only. Discovery separates the provider type from the reporting category and uses a distinct JSON response. Only the helper checks its Windows administrator role for this diagnostic. Warnings use stderr. Both sampling reports include the boolean Administrator field. The [laptop comparison](cpu-probe.md) verified this diagnostic boundary. Live CPU integration remains separate.
+The C# helper reads CPU channels through LibreHardwareMonitorLib. PawnIO supports low-level Windows access. NVIDIA collection uses NVML independently. The helper checks consent before physical sampling and sends warnings to stderr so stdout remains machine-readable JSON.
+
+Discovery preserves the provider type alongside the reporting category. Finite counts include zero. Keep headroom separate from temperatures and review suspicious power values before aggregating them.
+
+Timed series use a monotonic clock to schedule scans. UTC marks each scan start before the CPU refresh. The [offline validator](cpu-validation.md) pairs these timestamps with HWiNFO rows without launching the helper or accessing hardware. A matched pair can represent two different acquisition instants. The separate diagnostic path does not add CPU measurements to the live dashboard.
 
 
 ## Why the recording comes first
