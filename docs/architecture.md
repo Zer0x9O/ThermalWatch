@@ -1,5 +1,10 @@
 # ThermalWatch architecture
 
+## Manual CPU privilege comparison
+
+Only the helper checks its Windows administrator role for this diagnostic. Warnings use stderr. Both sampling reports include the boolean Administrator field. The [laptop comparison](cpu-probe.md) verified this diagnostic boundary. Live CPU integration remains separate.
+
+
 ## Why the recording comes first
 
 During a hard freeze the dashboard may be the first thing to stop responding. After a restart, the useful evidence is the last batch that made it to disk. The recorder should work even if the browser is closed.

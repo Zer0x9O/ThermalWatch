@@ -1,5 +1,10 @@
 # ThermalWatch development guide
 
+## Manual CPU privilege comparison
+
+Build in a standard terminal and run the helper with `--self-test`. The permission matrix uses synthetic role values. The laptop build passed 27 helper checks and 36 Python tests. The [physical comparison](cpu-probe.md) separately verified six complete elevated scans.
+
+
 [Quick start](../README.md#quick-start) · [Architecture](architecture.md) · [Recording lab](algorithms.md) · [Roadmap](../ROADMAP.md)
 
 **Scope · v0.1.1** · ThermalWatch can identify hardware on Windows and replay a simulated interruption. The most useful question to ask while reading the code is *where did this value come from?*
@@ -426,5 +431,9 @@ The first helper experiment should request one labelled package temperature with
 The laptop loaded LibreHardwareMonitorLib 0.9.6 with SDK 10.0.405 and runtime 10.0.16 in an isolated test. The [repository probe](cpu-probe.md#laptop-sensor-results) built successfully and passed ten checks. The first laptop scan returned exit code 2. Finding a channel and reading a value are separate checks.
 
 ## Investigating missing readings
+
+Use the [series experiment](cpu-probe.md#repeated-sampling-experiment) to vary timing without changing access. The injected delay and sample callbacks let tests simulate a delayed reading followed by a gap without sleeping. The [physical run](cpu-probe.md#laptop-series-results) returned no usable readings. Passing the synthetic checks verifies the handling of a delayed value without establishing that hardware will supply one.
+
+The [laptop comparison](doctor.md#pawnio-comparison) illustrates why service state, process permissions and successful measurements need separate evidence. Keep the timestamp and exit code with each result.
 
 Start with `python -m thermalwatch doctor`. Compare the registration result with `python -m thermalwatch doctor --sensors` under the same account. The first describes the environment. The second checks usable values. See the [interpretation table](doctor.md) and [threat model](../SECURITY.md#threat-model).

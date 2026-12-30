@@ -32,7 +32,7 @@ Start with standard permissions. If a reading requires elevation, explain the re
 
 Collect identifiable package and core temperatures, maximum core readings, limits, thermal headroom, throttle indicators, power, voltage, clocks and utilization where available. Preserve source, device, sensor identity, units and timestamps. Keep voltage requests distinct from measured voltages. Never infer a throttle flag from temperature alone.
 
-This decision selects a design. The first hardware experiment is still pending. See [distribution](0007-distribution.md) for the distinction between built-in providers and optional integrations.
+This decision selects a design. The [laptop comparison](../doctor.md#pawnio-comparison) is complete. A usable package reading and the desktop comparison remain pending. See [distribution](0007-distribution.md) for the distinction between built-in providers and optional integrations.
 
 ## Hardware experiment
 
@@ -72,8 +72,14 @@ machines have evidence and failure isolation has been tested.
 
 ## Build evidence
 
-The isolated laptop project restored and loaded LibreHardwareMonitorLib 0.9.6 with the .NET 10 SDK. The [first physical scan](../cpu-probe.md#laptop-sensor-results) identified the package label but produced no finite readings. The [driver check](../cpu-probe.md#driver-registration-check) found no registered PawnIO service. Keep this as a test condition until a controlled comparison establishes its effect.
+The isolated laptop project restored and loaded LibreHardwareMonitorLib 0.9.6 with the .NET 10 SDK. The [first physical scan](../cpu-probe.md#laptop-sensor-results) identified the package label but produced no finite readings. The [driver check](../cpu-probe.md#driver-registration-check) found no registered PawnIO service. The subsequent running-service test also returned no usable temperature.
+
+The [timing experiment](../cpu-probe.md#repeated-sampling-experiment) keeps standard permissions in place. Event 7045 documents installation only. The filtered output did not establish a permission failure. The [six-scan comparison](../cpu-probe.md#laptop-series-results) found no improvement over one scan. Keep privilege changes outside this experiment.
 
 ## Driver policy
 
 [ADR 0008](0008-optional-drivers.md) keeps PawnIO optional. The direct library experiment can return unavailable readings. Evaluate alternative readers separately if required.
+
+## Manual CPU privilege comparison
+
+This amendment supersedes the earlier blanket refusal only for bounded manual comparisons. The additional flag keeps accidental administrator launches from sampling hardware. No service or automatic retry is introduced. The [i7-10870H comparison](../cpu-probe.md) supports keeping administrator access confined to the helper.

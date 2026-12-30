@@ -1,5 +1,41 @@
 # Windows CPU temperature probe
 
+## Manual CPU privilege comparison
+
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. ### Laptop results on 2026-12-30
+
+The Windows 11 laptop used an Intel Core i7-10870H and the Release CPU helper with LibreHardwareMonitorLib. PawnIO was installed and running during the comparison. The standard probe exposed 19 entries with no finite values. Administrator access with explicit consent returned all 19 values.
+
+| Token | Probe arguments | Finite entries | Exit |
+| --- | --- | --- | --- |
+| Standard | `--once` | 0/19 | 2 |
+| Standard | `--once --allow-elevated` | Refused before sampling | 1 |
+| Administrator | `--once` | Refused before sampling | 1 |
+| Administrator | `--once --allow-elevated` | 19/19 | 0 |
+| Administrator | `--series --allow-elevated` | 19/19 each scan | 0 |
+
+The single reading at 13:53:53 UTC reported CPU Package at 69 °C, Core Max at 69 °C and Core Average at 66 °C. Cores 1 through 8 reported 65, 66, 69, 66, 66, 65, 63 and 68 °C. Their distances to TjMax were 35, 34, 31, 34, 34, 35, 37 and 32 °C. These eight margins measure headroom. The 19 entries include summary values and margins.
+
+| Scan | Start UTC (milliseconds) | CPU Package (°C) |
+| --- | --- | --- |
+| 1 | 13:54:49.519 | 65 |
+| 2 | 13:54:50.656 | 63 |
+| 3 | 13:54:51.792 | 63 |
+| 4 | 13:54:52.927 | 62 |
+| 5 | 13:54:54.063 | 62 |
+| 6 | 13:54:55.200 | 78 |
+
+The package identifier was `/intelcpu/0/temperature/10` throughout this run. Resolve labels per device on other systems. The six starts spanned 5.681 seconds. The median was 63 °C and the mean was 65.5 °C. Both elevated runs completed without reported sampling or cleanup errors.
+
+These results establish access on this configuration. They do not establish sensor accuracy, the exact driver permission involved, or desktop compatibility. No synchronized workload or throttle data explains the last sample. Earlier unavailable readings below describe earlier tests.
+
+### Repeating the comparison
+
+Build and test from a standard terminal. Use the same trusted Release DLL for both runs. Compare `dotnet $dll --once` with `dotnet $dll --once --allow-elevated` in a separate administrator terminal. For six scans use `--series` in place of `--once`. Close the administrator window afterward.
+
+Check Administrator, package values, errors and exit status. Code 1 means refusal, 2 means no finite package candidate, 3 indicates an error and 0 indicates a finite candidate. A finite value alone cannot establish accuracy. Record the results separately from simulated data.
+
+
 [CPU decision](decisions/0002-windows-cpu-sensors.md) · [Source](../helpers/ThermalWatch.CpuProbe/Program.cs) · [Tests](../helpers/ThermalWatch.CpuProbe/ProbeTests.cs)
 
 ## Evidence so far
@@ -32,7 +68,7 @@ sc.exe query PawnIO
 
 [Microsoft's service error reference](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--1000-1299-) identifies 1060 as an absent service registration. A stopped service would still have a registration. This result does not indicate a permission denial.
 
-[LibreHardwareMonitor 0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/tag/v0.9.6) includes PawnIO module updates. The [upstream hardware access discussion](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/discussions/2149) makes the absent driver a plausible explanation for the 19 unavailable readings. No comparison with a registered driver has been made on this laptop.
+[LibreHardwareMonitor 0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/tag/v0.9.6) includes PawnIO module updates. The [upstream hardware access discussion](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/discussions/2149) motivated a follow-up test. The [comparison](doctor.md#pawnio-comparison) reproduced all 19 missing readings with the service running.
 
 For an optional comparison, record the driver version, service state and privilege level before repeating the same probe. Keep the helper binary, processor and standard permissions unchanged. Compare readings by identifier and label. If values remain unavailable, investigate access separately. Follow the [security policy](../SECURITY.md) and leave the NVIDIA path independent.
 
@@ -61,7 +97,7 @@ Record the result separately. Do not infer that a driver is required or that acc
 Use a normal Windows PowerShell terminal. The build downloads dependencies through NuGet. The probe requests CPU sensors through the library and does not ask for elevation or install drivers. It refuses an administrator token. Do not approve unexpected prompts or weaken Windows security settings.
 
 ```powershell
-# Compile the project and run the ten checks without opening hardware.
+# Compile the project and run the fourteen checks without opening hardware.
 $project = ".\helpers\ThermalWatch.CpuProbe"
 dotnet build $project --configuration Release --source https://api.nuget.org/v3/index.json
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
@@ -92,9 +128,52 @@ No historical recording, browser integration, automatic privilege retry or therm
 ## Code walkthrough
 
 1. The [project file](../helpers/ThermalWatch.CpuProbe/ThermalWatch.CpuProbe.csproj) targets .NET 10 and pins the direct package version. It keeps C# compilation separate from Python.
-2. Main dispatches the two explicit modes. The self-test checks classification using in-memory inputs without calling Computer.Open.
-3. Probe enables CPU discovery, requests one update per CPU and closes the library in a finally block. A sample failure cannot replace the existing NVIDIA provider because this command runs separately.
+2. Main dispatches the three explicit modes. The self-test checks classification using in-memory inputs without calling Computer.Open.
+3. Probe enables CPU discovery, requests one update per CPU per scan and closes the library in a finally block. A sample failure cannot replace the existing NVIDIA provider because this command runs separately.
 4. Reading.From preserves nullable values. Found checks all processors independently of their model names. The helper prints JSON to standard output. A later Python adapter will map verified channels to the shared provider contract.
+
+## Repeated sampling experiment
+
+The laptop event search returned Service Control Manager event 7045 for PawnIO installation at 14:27:55 local time on 2026-12-29. The filtered ten-minute System and Application output contained no explicit access denial. The filter suppressed query errors, so this observation cannot establish successful access or exclude a denial.
+
+The post-installation one-shot check lasted about 89 milliseconds, including opening and closing the library. To test whether readings appear after the first update, keep a single library instance open for six refreshes under standard permissions. Wait one second between completed scans. Actual scan start times can be more than a second apart.
+
+```powershell
+# Rebuild with the existing restored package and fail before using an old binary.
+$project = '.\helpers\ThermalWatch.CpuProbe'
+dotnet build $project -c Release --no-restore
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+$dll = "$project\bin\Release\net10.0\ThermalWatch.CpuProbe.dll"
+dotnet $dll --self-test
+if ($LASTEXITCODE -ne 0) { throw 'Self-check failed' }
+
+# A bounded child process keeps the test separate from the dashboard.
+python -c "import subprocess,sys; sys.exit(subprocess.run(['dotnet',sys.argv[1],'--series'],timeout=25).returncode)" $dll
+$LASTEXITCODE
+```
+
+Each scan reports the UTC start, CPU identifier, total and finite channel counts, package candidates and device errors. Exit 0 indicates a finite package candidate in at least one scan. Exit 2 means no finite package candidate in the completed series. Exit 3 indicates a device, initialization or cleanup problem. Exit 1 indicates an execution issue. A Python timeout is a failed run. Inspect individual scans for intermittent loss.
+
+A later value would justify investigating startup timing. Six missing samples only show that the short delay did not help in this run. This experiment cannot establish the need for administrator access, rule out longer delays or diagnose overheating. No persistent session is created.
+
+### Laptop series results
+
+The Windows 11 laptop ran the Release helper against the Intel Core i7-10870H on 2026-12-29 under standard permissions after the PawnIO comparison. The library stayed open throughout. The build passed, as did 36 Python tests and 14 C# self-checks.
+
+| Scan | UTC start, truncated to milliseconds | Finite channels | CPU Package |
+| --- | --- | --- | --- |
+| 1 | 19:39:30.871 | 0/19 | null |
+| 2 | 19:39:31.887 | 0/19 | null |
+| 3 | 19:39:32.904 | 0/19 | null |
+| 4 | 19:39:33.908 | 0/19 | null |
+| 5 | 19:39:34.912 | 0/19 | null |
+| 6 | 19:39:35.928 | 0/19 | null |
+
+The first and last scan starts were 5.057 seconds apart. The package identifier remained `/intelcpu/0/temperature/10`. All 114 channel observations were unavailable. No device, session or cleanup error was reported. The process returned 2 because no finite package candidate appeared.
+
+A brief wait did not restore readings in this run. The result cannot establish a permission failure, exclude a longer delay or diagnose overheating. Keep the existing access controls. The next question is whether the probe can open the driver device.
+
+If a local diagnostic trace is authorized, isolate the probe process by PID and look for a device open associated with PawnIO. Distinguish a successful open, a denied request and no observable event. A successful open alone does not establish that subsequent sensor requests worked. Keep raw traces out of the repository because they can include paths, account names and unrelated activity.
 
 ## Combined environment check
 

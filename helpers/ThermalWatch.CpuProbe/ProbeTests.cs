@@ -6,6 +6,21 @@ internal static class ProbeTests
     internal static int Run()
     {
         var checks = new List<(string Name, bool Passed)>();
+        // Simulate each token state without requesting privileges or sampling hardware.
+        foreach (string mode in new[] { "--once", "--series" })
+        {
+            checks.Add((mode + " standard", Program.Allowed([mode], false)));
+            checks.Add((mode + " administrator default refused", !Program.Allowed([mode], true)));
+            checks.Add((mode + " explicit administrator", Program.Allowed([mode, "--allow-elevated"], true)));
+            checks.Add((mode + " standard flag refused", !Program.Allowed([mode, "--allow-elevated"], false)));
+        }
+        // Invalid requests must never reach the library.
+        checks.Add(("no mode", !Program.Allowed([], true)));
+        checks.Add(("flag alone", !Program.Allowed(["--allow-elevated"], true)));
+        checks.Add(("unknown mode", !Program.Allowed(["--other", "--allow-elevated"], true)));
+        checks.Add(("extra flag", !Program.Allowed(["--once", "--allow-elevated", "--allow-elevated"], true)));
+        checks.Add(("self-test flag", !Program.Allowed(["--self-test", "--allow-elevated"], true)));
+
         var package = Reading.From("p", "CPU Package", 42.5);
         var core = Reading.From("c", "CPU Core #1", 48);
         var missing = Reading.From("m", "CPU Package", null);
@@ -25,6 +40,16 @@ internal static class ProbeTests
         checks.Add(("core only or missing package", !Program.Found([first])));
         checks.Add(("maximum", !Reading.From("x", "CPU Package Max", 45).PackageCandidate));
         checks.Add(("same model", Program.Found([first, second])));
+        // A delayed value followed by loss must remain three distinct observations.
+        int calls = 0, pauses = 0;
+        var frames = Program.Collect(3, () => new List<Processor> { ++calls == 2 ? second : first },
+            () => pauses++);
+        checks.Add(("three polls and two waits", calls == 3 && pauses == 2));
+        checks.Add(("delayed package", !Program.Found(frames[0]) && Program.Found(frames[1])));
+        checks.Add(("no stale reuse", !Program.Found(frames[2])));
+        var one = Program.Collect(1, () => new List<Processor> { first }, () => pauses++);
+        checks.Add(("one shot never waits", one.Count == 1 && pauses == 2));
+
         foreach (var check in checks)
             Console.WriteLine($"{(check.Passed ? "PASS" : "FAIL")} {check.Name}");
         return checks.All(check => check.Passed) ? 0 : 1;

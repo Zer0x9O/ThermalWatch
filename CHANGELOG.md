@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+- Added opt-in administrator CPU diagnostics and privilege checks for both sampling modes. Verified single and repeated CPU package readings on the i7-10870H laptop.
+
+- Added a bounded CPU probe series and four offline checks for delayed and missing readings. The existing doctor command continues to request one scan. The [laptop series](docs/cpu-probe.md#laptop-series-results) found no finite values in six consecutive scans.
+
 - Added [environment diagnostics](docs/doctor.md), optional PawnIO guidance and a [threat model](SECURITY.md#threat-model). No automatic driver installation or elevation. Verified on Windows 11 that the NVIDIA sample remained available when the CPU probe returned no usable readings.
 
-- Added an experimental [Windows CPU temperature probe](docs/cpu-probe.md) with hardware-free tests. The laptop build and self-checks passed. The first physical scan returned 19 unavailable readings. A separate Windows check found no PawnIO service registration.
+- Added an experimental [Windows CPU temperature probe](docs/cpu-probe.md) with hardware-free tests. The laptop build and self-checks passed. The first physical scan returned 19 unavailable readings. A [follow-up scan](docs/doctor.md#pawnio-comparison) with PawnIO running still returned 0 of 19 usable CPU values. NVIDIA reported 19 of 23 counters in both checks.
 
 - Added project credits, third-party notices, dependency details and a security policy. The offline dashboard now shows `N/A` for missing readings.
 

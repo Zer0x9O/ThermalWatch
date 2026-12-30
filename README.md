@@ -1,5 +1,10 @@
 # ThermalWatch
 
+## Manual CPU privilege comparison
+
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. On the i7-10870H laptop, the standalone probe returned 19/19 finite entries with explicit administrator consent and 0/19 under standard privileges. See [CPU diagnostics](docs/cpu-probe.md).
+
+
 [Architecture decisions](docs/decisions/README.md) · [Decision template](docs/decisions/template.md)
 
 [Development guide](docs/development-guide.md) · Follow a hardware scan, inspect a recording and run the tests.
@@ -341,12 +346,12 @@ The [distribution plan](docs/decisions/0007-distribution.md) combines an indepen
 
 ## Experimental Windows CPU probe
 
-The [laptop sensor check](docs/cpu-probe.md#laptop-sensor-results) found 19 temperature channels and no usable values. The [driver check](docs/cpu-probe.md#driver-registration-check) found no registered PawnIO service. Its effect on this laptop remains unverified. The Python dashboard still shows live NVIDIA data only.
+The [laptop sensor check](docs/cpu-probe.md#laptop-sensor-results) found 19 temperature channels and no usable values. The [follow-up check](docs/doctor.md#pawnio-comparison) returned the same result when a standard user ran the probe with PawnIO active. The [six-scan check](docs/cpu-probe.md#laptop-series-results) also returned no finite CPU temperatures. The Python dashboard still shows live NVIDIA data only.
 
 | File | Purpose |
 | --- | --- |
 | [Project](helpers/ThermalWatch.CpuProbe/ThermalWatch.CpuProbe.csproj) | Selects .NET 10 and LibreHardwareMonitorLib 0.9.6. |
-| [Program.cs](helpers/ThermalWatch.CpuProbe/Program.cs) | Reads available CPU temperature channels once and prints JSON. |
+| [Program.cs](helpers/ThermalWatch.CpuProbe/Program.cs) | Prints one CPU scan or a [six-scan timing check](docs/cpu-probe.md#repeated-sampling-experiment). |
 | [ProbeTests.cs](helpers/ThermalWatch.CpuProbe/ProbeTests.cs) | Tests missing readings and package label handling without hardware. |
 
 ## Environment diagnostics

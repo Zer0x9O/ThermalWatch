@@ -44,7 +44,7 @@ The [CPU design](decisions/0002-windows-cpu-sensors.md) calls for direct library
 
 ## Windows hardware access
 
-[PawnIO](https://pawnio.eu/) is a separate kernel driver relevant to the experimental CPU reader. The laptop had no registered PawnIO service during the [first investigation](cpu-probe.md#driver-registration-check). The NuGet version does not establish the driver version. ThermalWatch neither bundles nor installs this driver. Record the edition and version separately if tested. Preserve default access controls.
+[PawnIO](https://pawnio.eu/) is a separate kernel driver relevant to the experimental CPU reader. The laptop had no registered PawnIO service during the [first investigation](cpu-probe.md#driver-registration-check). The [follow-up](doctor.md#pawnio-comparison) used the PawnIO 2.2.0 installer and confirmed a running service. The NuGet version does not establish the driver version. ThermalWatch neither bundles nor installs this driver. Record the edition and version separately if tested. Preserve default access controls.
 
 ## Changing a dependency
 

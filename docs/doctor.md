@@ -1,5 +1,10 @@
 # Environment diagnostics
 
+## Manual CPU privilege comparison
+
+Doctor still refuses elevated sampling and never forwards the diagnostic flag. A standard 0/19 report can coexist with a successful [standalone administrator comparison](cpu-probe.md).
+
+
 [Overview](../README.md) · [Driver decision](decisions/0008-optional-drivers.md) · [Threat model](../SECURITY.md#threat-model)
 
 Run from a trusted ThermalWatch checkout with the usual virtual environment and a standard terminal. Only use a CPU helper you built or verified. The diagnostic does not verify binary signatures.
@@ -49,6 +54,28 @@ On 2026-12-29, the Windows 11 laptop ran the doctor command with Python 3.14.11 
 The same invocation reported unavailable CPU channels and usable GPU counters. This verifies partial operation on this laptop. It does not establish why the CPU readings were unavailable, whether the CPU overheated or whether installing a driver would resolve access.
 
 For a comparison, record the machine, build, driver state, privilege level and channel labels. Change one condition at a time. Repeat the same checks and compare like channels. Desktop verification remains open.
+
+## PawnIO comparison
+
+The i7-10870H laptop ran the Release CPU probe under standard permissions before and after installing PawnIO. Both scans used LibreHardwareMonitorLib 0.9.6. The follow-up used ThermalWatch revision `34f22a9`. Times below refer to the standalone CPU scans on 2026-12-29 UTC. NVIDIA counts come from the corresponding doctor checks.
+
+| Observation | Before, 18:54:54 | After, 19:29:27 |
+| --- | --- | --- |
+| PawnIO service | Not registered (1060) | Running (4), manual start |
+| CPU channels with finite values | 0 of 19 | 0 of 19 |
+| CPU Package | Label present, value null | Same identifier and null value |
+| Standalone exit code | 2 | 2 |
+| RTX 3070 Laptop GPU | 19 of 23 readable | 19 of 23 readable |
+
+Windows reported a valid signature for the PawnIO 2.2.0 installer. Its size and SHA-256 matched the release metadata. Both the service query and CIM confirmed the running driver. The startup mode describes how the service starts and is separate from its current state.
+
+The follow-up returned no top-level or cleanup exception. The four unavailable NVIDIA counters remained thermal margin, GPU hottest point, memory temperature and fan speed. The CPU reader still reported no finite package value at `/intelcpu/0/temperature/10`. Installation alone did not restore readings under these conditions.
+
+### What remains unknown
+
+The report has no explicit access-denied result. It cannot distinguish driver permissions from other library or platform limitations. No temperature or overheating conclusion follows from these missing values. Review narrowly time-matched Windows events for corroboration before designing a privilege comparison. A missing event is inconclusive. Keep the existing safeguards in place.
+
+The filtered Windows event search showed service installation only. The [six-scan experiment](cpu-probe.md#laptop-series-results) reproduced the missing values in one process.
 
 ## Optional guided setup
 

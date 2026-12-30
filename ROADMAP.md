@@ -1,5 +1,12 @@
 # ThermalWatch roadmap
 
+## Manual CPU privilege comparison
+
+- [x] Add explicit consent for a bounded CPU helper comparison.
+- [x] Compare standard and administrator readings on the same laptop build. See [laptop results](docs/cpu-probe.md).
+- [ ] Check package identification against a second monitoring tool and repeat the comparison on the desktop.
+
+
 **Next milestone · v0.2.0, live sensor collection**
 
 Did the sensors record unusual heat before the computer stopped responding? Interpreting a reading starts with identifying the device that produced it.
@@ -195,7 +202,11 @@ Keep anomaly detection focused on thermal behavior. Power, utilization, clocks a
 - [x] Add the [doctor command](docs/doctor.md), offline driver guidance and a [threat model](SECURITY.md#threat-model).
 - [x] Verify [laptop diagnostics](docs/doctor.md#windows-laptop-baseline) with standard permissions and an unregistered PawnIO service.
 - [ ] Repeat the combined doctor checks on the desktop with standard permissions.
-- [ ] Compare sensor access with an approved driver configuration if available.
+- [x] Compare [standard-user readings before and after PawnIO installation](docs/doctor.md#pawnio-comparison) on the laptop.
+- [x] Review filtered laptop events. Only the service installation event appeared.
+- [x] Record the [six-scan laptop result](docs/cpu-probe.md#laptop-series-results). All 19 channels remained unavailable.
+- [ ] Determine whether the standard-user probe can open the driver device.
+- [ ] Investigate driver access and library compatibility without relaxing device permissions.
 - [ ] Investigate alternative CPU readers and expand diagnostics alongside new providers.
 
 ## Distribution milestones

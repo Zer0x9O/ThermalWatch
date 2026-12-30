@@ -1,5 +1,10 @@
 # Security policy
 
+## Manual CPU privilege comparison
+
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. Administrator rights extend to the helper and its loaded dependencies. Review the build and dependencies before running. Keep development tools, Python and the browser at standard privileges. Close the separate administrator terminal immediately after testing. The flag records intent and grants no rights. The laptop check confirmed that both mismatched token and flag combinations exited with code 1 before sampling.
+
+
 ## Report a vulnerability privately
 
 Open the [ThermalWatch Security tab](https://github.com/Zer0x9O/ThermalWatch/security) and choose **Report a vulnerability** if available. [GitHub’s reporting guide](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately) explains the form.
@@ -23,6 +28,8 @@ Reports are welcome for published releases and active development branches. Iden
 ## External driver access
 
 [PawnIO](https://pawnio.eu/) is a system-wide kernel driver that can support hardware control as well as readings. Installing it is a separate, explicit user decision. Keep the official signed edition and its normal access restrictions if evaluating it. Do not grant broad device access, disable signature checks or elevate the IDE to obtain a reading. A missing service must leave the other providers usable.
+
+The [laptop comparison](docs/doctor.md#pawnio-comparison) found no usable CPU values with the service running. This result does not establish a permission denial. Do not use a missing reading alone as a trigger for elevation. Require a separate review of executable provenance, dependencies, consent and caller isolation before any privileged experiment.
 
 ## CPU probe and planned privileged helper
 

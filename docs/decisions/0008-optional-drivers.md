@@ -9,7 +9,7 @@
 
 ## Context
 
-The [laptop scan](../cpu-probe.md#laptop-sensor-results) returned 19 labels without usable measurements. Windows reported no registered PawnIO service. Neither result proves that installation would resolve the missing values.
+The [laptop scan](../cpu-probe.md#laptop-sensor-results) returned 19 labels without usable measurements. Windows reported no registered PawnIO service. The [follow-up](../doctor.md#pawnio-comparison) found the service running with no change in usable readings. Keep registration and sensor availability as separate checks.
 
 ## Decision
 
@@ -22,3 +22,7 @@ Mandatory setup would impose driver changes on GPU-only users. Silent setup woul
 ## Verification and recovery
 
 Run [diagnostic tests](../../tests/test_doctor.py), then compare the [report](../doctor.md) to independent hardware checks. Preserve the standard-user path after cancellation. If diagnostics regress, use the original inventory and NVIDIA commands independently. Revisit this decision before adding an installer launcher, a privileged broker or an alternative sensor source.
+
+## Manual CPU privilege comparison
+
+The comparison makes no installer or driver configuration changes. Keep the driver state constant across both runs. The [laptop test](../cpu-probe.md) found that a running driver alone did not yield finite standard readings. Driver necessity was not tested under elevation.
