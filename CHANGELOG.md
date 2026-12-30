@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added CPU channel discovery with separate thermal headroom labels. Documented the 49 and 59 channel laptop inventories and flagged standard power readings for verification.
 - Added opt-in administrator CPU diagnostics and privilege checks for both sampling modes. Verified single and repeated CPU package readings on the i7-10870H laptop.
 
 - Added a bounded CPU probe series and four offline checks for delayed and missing readings. The existing doctor command continues to request one scan. The [laptop series](docs/cpu-probe.md#laptop-series-results) found no finite values in six consecutive scans.

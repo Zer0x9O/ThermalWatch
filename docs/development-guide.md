@@ -2,7 +2,7 @@
 
 ## Manual CPU privilege comparison
 
-Build in a standard terminal and run the helper with `--self-test`. The permission matrix uses synthetic role values. The laptop build passed 27 helper checks and 36 Python tests. The [physical comparison](cpu-probe.md) separately verified six complete elevated scans.
+Build in a standard terminal and run the helper with `--self-test`. The permission matrix uses synthetic role values. Run the helper self-tests after rebuilding and check the discovery role matrix and unit tests. B6 passed 37 C# checks and 36 Python tests on the laptop. Match snapshots by processor and sensor ID. Review missing, null and zero values separately. See the [B6 comparison](cpu-probe.md). The following counts describe B5. The laptop build passed 27 helper checks and 36 Python tests. The [physical comparison](cpu-probe.md) separately verified six complete elevated scans.
 
 
 [Quick start](../README.md#quick-start) · [Architecture](architecture.md) · [Recording lab](algorithms.md) · [Roadmap](../ROADMAP.md)

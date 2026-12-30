@@ -4,6 +4,8 @@
 
 - [x] Add explicit consent for a bounded CPU helper comparison.
 - [x] Compare standard and administrator readings on the same laptop build. See [laptop results](docs/cpu-probe.md).
+- [x] Compare standard and elevated CPU channel inventories on the laptop.
+- [ ] Cross-check zero power readings under comparable workloads.
 - [ ] Check package identification against a second monitoring tool and repeat the comparison on the desktop.
 
 

@@ -162,11 +162,105 @@ internal static class Program
         return code;
     }
 
+    // Preserve provider labels and identifiers. A thermal margin is a difference,
+    // so it must never enter an average of absolute temperature readings.
+    internal static string Category(string type, string label) =>
+        type == "Temperature" && label.Trim().EndsWith("Distance to TjMax",
+            StringComparison.OrdinalIgnoreCase) ? "ThermalHeadroom" : type;
+
+    // Keep unknown sensor types visible without guessing their units.
+    internal static string? UnitFor(string type) => type switch
+    {
+        "Temperature" or "ThermalHeadroom" => "°C",
+        "Clock" => "MHz", "Load" => "%", "Power" => "W",
+        "Voltage" => "V", "Current" => "A", _ => null
+    };
+
+    // Discover only CPU channels. Two refreshes allow rate counters to initialize.
+    private static int Discover(bool administrator)
+    {
+        var devices = new List<object>();
+        string? error = null, cleanup = null;
+        int finite = 0;
+        bool failed = false;
+        var started = DateTimeOffset.UtcNow;
+        Computer? computer = null;
+        try
+        {
+            computer = new Computer { IsCpuEnabled = true };
+            computer.Open();
+            foreach (IHardware cpu in computer.Hardware)
+            {
+                if (cpu.HardwareType != HardwareType.Cpu)
+                    continue;
+                var sensors = new List<object>();
+                string? deviceError = null;
+                try
+                {
+                    cpu.Update();
+                    Thread.Sleep(1000);
+                    cpu.Update();
+                    foreach (ISensor sensor in cpu.Sensors)
+                    {
+                        // A missing or non-finite reading remains null. Zero is valid.
+                        var type = sensor.SensorType.ToString();
+                        var category = Category(type, sensor.Name);
+                        double? value = null;
+                        string? reason = null;
+                        try
+                        {
+                            if (sensor.Value is float number && float.IsFinite(number))
+                            {
+                                value = number;
+                                finite++;
+                            }
+                            else
+                                reason = "No finite value returned";
+                        }
+                        catch (Exception ex) { reason = Reason(ex); }
+                        sensors.Add(new {
+                            Id = sensor.Identifier.ToString(), Label = sensor.Name,
+                            ProviderType = type, Category = category, Unit = UnitFor(category),
+                            Value = value, Error = reason
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Keep other processors and any completed channels in the report.
+                    deviceError = Reason(ex);
+                    failed = true;
+                }
+                devices.Add(new { Id = cpu.Identifier.ToString(), cpu.Name,
+                    Sensors = sensors, Error = deviceError });
+            }
+            if (devices.Count == 0)
+                error = "No CPU device returned by the library";
+        }
+        catch (Exception ex) { error = Reason(ex); }
+        finally
+        {
+            // Match the original helper's cleanup behavior after partial initialization.
+            try { computer?.Close(); }
+            catch (Exception ex) { cleanup = Reason(ex); }
+        }
+
+        // Discovery success indicates some readable data, independent of CPU Package.
+        int code = failed || error != null || cleanup != null ? 3 : finite == 0 ? 2 : 0;
+        Console.WriteLine(JsonSerializer.Serialize(new {
+            Source = "LibreHardwareMonitorLib", Administrator = administrator,
+            StartedUtc = started, FinishedUtc = DateTimeOffset.UtcNow,
+            Devices = devices, Finite = finite, Error = error, CleanupError = cleanup,
+            ExitCode = code
+        }, new JsonSerializerOptions { WriteIndented = true }));
+        return code;
+    }
+
     // Accept only bounded CPU diagnostics with an optional final consent flag.
     internal static bool Allowed(string[] args, bool administrator) =>
         administrator
-            ? args is ["--once" or "--series", "--allow-elevated"]
-            : args is ["--once" or "--series"];
+            ? args is ["--once" or "--series" or "--discover", "--allow-elevated"]
+            : args is ["--once" or "--series" or "--discover"];
 
     public static int Main(string[] args)
     {
@@ -197,14 +291,17 @@ internal static class Program
         if (!Allowed(args, administrator))
         {
             Console.Error.WriteLine(administrator
-                ? "Refused. Elevated diagnostics require --once or --series followed by --allow-elevated."
-                : "Use --once or --series. The elevated flag requires an administrator terminal.");
+                ? "Refused. Elevated diagnostics require --once, --series or --discover followed by --allow-elevated."
+                : "Use --once, --series or --discover. The elevated flag requires an administrator terminal.");
             return 1;
         }
 
         // Keep the warning separate from the JSON report on standard output.
         if (administrator)
             Console.Error.WriteLine("WARNING: CPU diagnostics have administrator rights and may access a kernel driver. Only run trusted builds.");
+        // Dispatch only after the same consent check used for temperatures.
+        if (args[0] == "--discover")
+            return Discover(administrator);
         return Probe(args[0] == "--series", administrator);
     }
 }

@@ -2,7 +2,7 @@
 
 ## Manual CPU privilege comparison
 
-Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. On the i7-10870H laptop, the standalone probe returned 19/19 finite entries with explicit administrator consent and 0/19 under standard privileges. See [CPU diagnostics](docs/cpu-probe.md).
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. The optional CPU helper supports `--discover` for a single channel inventory. The i7-10870H returned 22 finite values across 49 channels under standard privileges and 59 across 59 when elevated. See the [discovery comparison](docs/cpu-probe.md) for the power caveat. On the i7-10870H laptop, the standalone probe returned 19/19 finite entries with explicit administrator consent and 0/19 under standard privileges. See [CPU diagnostics](docs/cpu-probe.md).
 
 
 [Architecture decisions](docs/decisions/README.md) · [Decision template](docs/decisions/template.md)

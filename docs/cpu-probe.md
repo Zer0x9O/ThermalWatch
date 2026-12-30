@@ -2,7 +2,44 @@
 
 ## Manual CPU privilege comparison
 
-Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. ### Laptop results on 2026-12-30
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. ### Discovering CPU channels
+
+From a standard terminal, run `dotnet $dll --discover` with the Release helper path defined below or supplied directly. The helper refreshes each CPU twice, one second apart, then prints the second snapshot. It reports the top-level CPU channels exposed by LibreHardwareMonitor. It does not save the report or change hardware settings.
+
+Use only a reviewed, trusted build for a manual administrator comparison. The separate administrator command is `dotnet $dll --discover --allow-elevated`. Close the administrator window after testing. No automatic elevation occurs.
+
+Compare entries by processor ID and sensor ID. Keep the original label, provider type and unit. Null means unavailable or unknown for that field. Preserve numeric zero and assess its plausibility separately. Distance to TjMax is a temperature difference. Do not include it in averages of core temperatures. Other temperature labels retain their provider type and require review before aggregation.
+
+For discovery only, exit 0 indicates at least one finite channel, 1 indicates refusal, 2 indicates no finite channels and 3 indicates a processor, library or cleanup failure. Check individual channel errors even on success. Discovery alone cannot validate package accuracy or throttling.
+
+### B6 laptop discovery on 2026-12-30
+
+The Intel Core i7-10870H snapshots started at 14:23:15 UTC with standard privileges and 14:26:20 UTC with administrator privileges. Both reported exit 0 and no probe or cleanup errors. Counts below show finite values divided by exposed channels.
+
+| Category | Standard | Administrator |
+| --- | ---: | ---: |
+| Load | 18/18 | 18/18 |
+| Temperature | 0/11 | 11/11 |
+| Thermal headroom | 0/8 | 8/8 |
+| Clock | 0/8 | 9/9 |
+| Power | 4/4 (all zero) | 4/4 |
+| Voltage | Absent | 9/9 |
+| Total | 22/49 | 59/59 |
+
+All 49 standard IDs matched by processor and sensor ID with identical labels, types, categories and units. Of those, 27 missing values became finite. The additional ten channels comprised bus speed (100.36 MHz), CPU Core voltage (1.204 V) and eight individual core voltages. Neither inventory exposed a dedicated throttling channel.
+
+The elevated snapshot showed a package temperature of 63 °C, a core average of 61.5 °C and a minimum distance to TjMax of 37 °C. The eight core clocks ranged from 4114.92 to 4315.65 MHz. CPU Total was 0.58% in the standard run and 0.69% in the elevated run.
+
+| Provider label | Standard (W) | Administrator (W) |
+| --- | ---: | ---: |
+| CPU Package | 0 | 20.60 |
+| CPU Cores | 0 | 15.38 |
+| CPU Memory | 0 | 1.15 |
+| CPU Platform | 0 | 66.17 |
+
+Keep each power domain separate. The four standard zeros require verification. These snapshots were taken about three minutes apart and cannot isolate the cause of the difference. Repeat at comparable loads and compare matching domains against a second tool before relying on the readings. Independent accuracy and desktop compatibility remain open.
+
+### Laptop results on 2026-12-30
 
 The Windows 11 laptop used an Intel Core i7-10870H and the Release CPU helper with LibreHardwareMonitorLib. PawnIO was installed and running during the comparison. The standard probe exposed 19 entries with no finite values. Administrator access with explicit consent returned all 19 values.
 

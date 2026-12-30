@@ -2,7 +2,7 @@
 
 ## Manual CPU privilege comparison
 
-Only the helper checks its Windows administrator role for this diagnostic. Warnings use stderr. Both sampling reports include the boolean Administrator field. The [laptop comparison](cpu-probe.md) verified this diagnostic boundary. Live CPU integration remains separate.
+The discovery finite count includes numeric zeros. It measures availability only. Discovery separates the provider type from the reporting category and uses a distinct JSON response. Only the helper checks its Windows administrator role for this diagnostic. Warnings use stderr. Both sampling reports include the boolean Administrator field. The [laptop comparison](cpu-probe.md) verified this diagnostic boundary. Live CPU integration remains separate.
 
 
 ## Why the recording comes first

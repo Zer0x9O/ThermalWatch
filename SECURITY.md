@@ -2,7 +2,7 @@
 
 ## Manual CPU privilege comparison
 
-Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. Administrator rights extend to the helper and its loaded dependencies. Review the build and dependencies before running. Keep development tools, Python and the browser at standard privileges. Close the separate administrator terminal immediately after testing. The flag records intent and grants no rights. The laptop check confirmed that both mismatched token and flag combinations exited with code 1 before sampling.
+Only the standalone Windows CPU helper accepts explicit administrator diagnostics. Standard commands still refuse administrator sampling. ThermalWatch never requests elevation automatically. CPU discovery uses the same explicit consent check and prints device identifiers. Review output before sharing. Administrator rights extend to the helper and its loaded dependencies. Review the build and dependencies before running. Keep development tools, Python and the browser at standard privileges. Close the separate administrator terminal immediately after testing. The flag records intent and grants no rights. The laptop check confirmed that both mismatched token and flag combinations exited with code 1 before sampling.
 
 
 ## Report a vulnerability privately

@@ -82,4 +82,4 @@ The [timing experiment](../cpu-probe.md#repeated-sampling-experiment) keeps stan
 
 ## Manual CPU privilege comparison
 
-This amendment supersedes the earlier blanket refusal only for bounded manual comparisons. The additional flag keeps accidental administrator launches from sampling hardware. No service or automatic retry is introduced. The [i7-10870H comparison](../cpu-probe.md) supports keeping administrator access confined to the helper.
+This amendment supersedes the earlier blanket refusal only for bounded manual comparisons. The additional flag keeps accidental administrator launches from sampling hardware. The single discovery snapshot uses the same consent boundary as temperature sampling. No service or automatic retry is introduced. The [i7-10870H comparison](../cpu-probe.md) supports keeping administrator access confined to the helper.

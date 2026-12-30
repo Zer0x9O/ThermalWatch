@@ -2,7 +2,7 @@
 
 ## Manual CPU privilege comparison
 
-Doctor still refuses elevated sampling and never forwards the diagnostic flag. A standard 0/19 report can coexist with a successful [standalone administrator comparison](cpu-probe.md).
+The standalone `--discover` command leaves doctor output unchanged. Its 59 elevated laptop entries span six categories. The temperature probe covers only the 19 temperature and headroom entries. Doctor still refuses elevated sampling and never forwards the diagnostic flag. A standard 0/19 report can coexist with a successful [standalone administrator comparison](cpu-probe.md).
 
 
 [Overview](../README.md) · [Driver decision](decisions/0008-optional-drivers.md) · [Threat model](../SECURITY.md#threat-model)

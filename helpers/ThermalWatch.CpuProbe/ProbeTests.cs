@@ -7,7 +7,15 @@ internal static class ProbeTests
     {
         var checks = new List<(string Name, bool Passed)>();
         // Simulate each token state without requesting privileges or sampling hardware.
-        foreach (string mode in new[] { "--once", "--series" })
+        // Verify channel classification without loading hardware or changing privileges.
+        checks.Add(("headroom", Program.Category("Temperature", "CPU Core #1 Distance to TjMax") == "ThermalHeadroom"));
+        checks.Add(("case and trim", Program.Category("Temperature", "distance to TJMAX ") == "ThermalHeadroom"));
+        checks.Add(("package temperature", Program.Category("Temperature", "CPU Package") == "Temperature"));
+        checks.Add(("preserve provider type", Program.Category("Load", "Distance to TjMax") == "Load"));
+        checks.Add(("power unit", Program.UnitFor("Power") == "W"));
+        checks.Add(("unknown unit", Program.UnitFor("Other") == null));
+
+        foreach (string mode in new[] { "--once", "--series", "--discover" })
         {
             checks.Add((mode + " standard", Program.Allowed([mode], false)));
             checks.Add((mode + " administrator default refused", !Program.Allowed([mode], true)));
